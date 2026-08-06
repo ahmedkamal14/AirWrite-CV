@@ -1,0 +1,46 @@
+# Virtual environments
+.env
+.env.*
+!.env.example
+env/
+.venv/
+venv/
+ENV/
+venv.bak/
+
+# Python caches and bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Jupyter / notebooks
+.ipynb_checkpoints/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Machine learning / model artifacts
+models/
+data/
+*.pkl
+*.joblib
+*.h5
+*.hdf5
+*.pt
+*.pth
+*.onnx
+*.bin
+
+# OS files
+.DS_Store
+Thumbs.db
