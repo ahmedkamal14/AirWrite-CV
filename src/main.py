@@ -15,13 +15,19 @@ if str(project_root) not in sys.path:
 
 from src.camera import CameraStream
 from src.hand_tracker import HandTracker
-from src.config import CAMERA_CONFIG, DISPLAY_CONFIG, HAND_TRACKER_CONFIG
+from src.gesture import GestureStateMachine, GestureState
+from src.config import (
+    CAMERA_CONFIG,
+    DISPLAY_CONFIG,
+    HAND_TRACKER_CONFIG,
+    GESTURE_CONFIG,
+)
 
 
 def parse_args() -> argparse.Namespace:
     """Parse command line arguments."""
     parser = argparse.ArgumentParser(
-        description="AirWrite CV - Sprint 2 Hand Tracking & Landmark Extraction Demo"
+        description="AirWrite CV - Sprint 3 Gesture Recognition State Machine Demo"
     )
     parser.add_argument(
         "--camera-id",
@@ -50,13 +56,16 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> None:
-    """Run hand tracking pipeline loop."""
+    """Run gesture recognition state machine pipeline loop."""
     args = parse_args()
     window_name = DISPLAY_CONFIG["window_name"]
     exit_keys = DISPLAY_CONFIG["exit_keys"]
 
+    fsm = GestureStateMachine(debounce_frames=GESTURE_CONFIG["debounce_frames"])
+    state_colors = GESTURE_CONFIG["state_colors"]
+
     print("=" * 60)
-    print(" AirWrite CV - Sprint 2: Hand Tracking & Landmarks Running")
+    print(" AirWrite CV - Sprint 3: Gesture Recognition FSM Running")
     print(" Controls: Press 'q' or 'ESC' to exit")
     print("=" * 60)
 
@@ -84,14 +93,25 @@ def main() -> None:
                 # Process hand tracking
                 detected, all_landmarks, _ = tracker.process(frame)
 
-                status_str = "Hands: Searching"
+                primary_landmarks = all_landmarks[0] if (detected and len(all_landmarks) > 0) else None
+
+                # Update FSM with primary hand landmarks
+                current_state, state_changed = fsm.update(primary_landmarks)
+
+                if state_changed:
+                    print(f"[STATE EVENT] Gesture State Transition -> {current_state.value}")
+
                 if detected and len(all_landmarks) > 0:
-                    status_str = f"Hands: {len(all_landmarks)} Tracked"
                     # Render 21 skeletal landmarks for all detected hands
                     frame = tracker.draw_landmarks(frame, all_landmarks)
 
-                # Draw HUD Badge (FPS + Tracking Status)
-                frame = stream.draw_fps_overlay(frame, status_text=status_str)
+                # Draw HUD Badge (FPS + Debounced Gesture State)
+                status_str = f"State: {current_state.value}"
+                status_color = state_colors.get(current_state.value, (150, 160, 175))
+
+                frame = stream.draw_fps_overlay(
+                    frame, status_text=status_str, status_color=status_color
+                )
 
                 # Render frame in window
                 cv2.imshow(window_name, frame)

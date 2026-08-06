@@ -15,7 +15,7 @@ CAMERA_CONFIG: Dict[str, Any] = {
 
 # Display HUD Configuration
 DISPLAY_CONFIG: Dict[str, Any] = {
-    "window_name": "AirWrite CV - Hand Tracking (Sprint 2)",
+    "window_name": "AirWrite CV - Gesture Recognition (Sprint 3)",
     "fps_position": (20, 45),
     "fps_font_scale": 0.8,
     "fps_color": (84, 214, 140),  # Mint Green BGR
@@ -26,11 +26,21 @@ DISPLAY_CONFIG: Dict[str, Any] = {
 
 # Hand Tracker Configuration
 HAND_TRACKER_CONFIG: Dict[str, Any] = {
-    "max_num_hands": 2,
+    "max_num_hands": 1,
     "min_detection_confidence": 0.7,
     "min_tracking_confidence": 0.7,
     "landmark_color": (84, 214, 140),     # Mint Green (BGR)
     "connection_color": (255, 180, 80),   # Soft Cyan/Blue (BGR)
     "joint_radius": 4,
     "connection_thickness": 2,
+}
+
+# Gesture Recognition Configuration
+GESTURE_CONFIG: Dict[str, Any] = {
+    "debounce_frames": 3,
+    "state_colors": {
+        "IDLE": (150, 160, 175),       # Slate Muted (BGR)
+        "DRAWING": (84, 214, 140),     # Bright Mint Green (BGR)
+        "FINISHED": (80, 180, 255),    # Vibrant Cyan/Orange (BGR)
+    },
 }

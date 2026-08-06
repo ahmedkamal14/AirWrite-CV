@@ -113,13 +113,15 @@ class CameraStream:
         frame: np.ndarray,
         fps_val: Optional[float] = None,
         status_text: Optional[str] = None,
+        status_color: Optional[Tuple[int, int, int]] = None,
     ) -> np.ndarray:
         """
         Render a modern, high-visibility FPS and status badge onto frame array.
 
         :param frame: BGR image array.
         :param fps_val: Optional custom FPS value to render (defaults to calculated FPS).
-        :param status_text: Optional status string (e.g. "Hand: Tracked").
+        :param status_text: Optional status string (e.g. "State: DRAWING").
+        :param status_color: Optional BGR color for status text/border.
         :return: Modified frame with overlay rendered.
         """
         if frame is None:
@@ -133,7 +135,7 @@ class CameraStream:
         pos_x, pos_y = DISPLAY_CONFIG["fps_position"]
         font_scale = DISPLAY_CONFIG["fps_font_scale"]
         thickness = DISPLAY_CONFIG["fps_thickness"]
-        text_color = DISPLAY_CONFIG["fps_color"]
+        text_color = status_color if status_color is not None else DISPLAY_CONFIG["fps_color"]
         bg_color = DISPLAY_CONFIG["fps_bg_color"]
 
         font = cv2.FONT_HERSHEY_SIMPLEX
@@ -146,8 +148,9 @@ class CameraStream:
         rect_x2 = pos_x + text_w + pad
         rect_y2 = pos_y + baseline + pad
 
+        border_color = status_color if status_color is not None else (40, 55, 80)
         cv2.rectangle(frame, (rect_x1, rect_y1), (rect_x2, rect_y2), bg_color, -1)
-        cv2.rectangle(frame, (rect_x1, rect_y1), (rect_x2, rect_y2), (40, 55, 80), 1)
+        cv2.rectangle(frame, (rect_x1, rect_y1), (rect_x2, rect_y2), border_color, 2)
 
         # Render text
         cv2.putText(
