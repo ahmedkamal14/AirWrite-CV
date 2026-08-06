@@ -14,13 +14,14 @@ if str(project_root) not in sys.path:
     sys.path.insert(0, str(project_root))
 
 from src.camera import CameraStream
-from src.config import CAMERA_CONFIG, DISPLAY_CONFIG
+from src.hand_tracker import HandTracker
+from src.config import CAMERA_CONFIG, DISPLAY_CONFIG, HAND_TRACKER_CONFIG
 
 
 def parse_args() -> argparse.Namespace:
     """Parse command line arguments."""
     parser = argparse.ArgumentParser(
-        description="AirWrite CV - Sprint 1 Live Camera Stream Demo"
+        description="AirWrite CV - Sprint 2 Hand Tracking & Landmark Extraction Demo"
     )
     parser.add_argument(
         "--camera-id",
@@ -49,13 +50,13 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> None:
-    """Run camera pipeline loop."""
+    """Run hand tracking pipeline loop."""
     args = parse_args()
     window_name = DISPLAY_CONFIG["window_name"]
     exit_keys = DISPLAY_CONFIG["exit_keys"]
 
     print("=" * 60)
-    print(" AirWrite CV - Sprint 1: Camera Pipeline Running")
+    print(" AirWrite CV - Sprint 2: Hand Tracking & Landmarks Running")
     print(" Controls: Press 'q' or 'ESC' to exit")
     print("=" * 60)
 
@@ -65,7 +66,12 @@ def main() -> None:
             width=args.width,
             height=args.height,
             flip_horizontal=not args.no_flip,
-        ) as stream:
+        ) as stream, HandTracker(
+            max_num_hands=HAND_TRACKER_CONFIG["max_num_hands"],
+            min_detection_confidence=HAND_TRACKER_CONFIG["min_detection_confidence"],
+            min_tracking_confidence=HAND_TRACKER_CONFIG["min_tracking_confidence"],
+        ) as tracker:
+
             cv2.namedWindow(window_name, cv2.WINDOW_NORMAL)
             cv2.resizeWindow(window_name, args.width, args.height)
 
@@ -75,8 +81,17 @@ def main() -> None:
                     print("[WARNING] Failed to grab frame from camera stream. Exiting loop.")
                     break
 
-                # Draw FPS HUD Overlay
-                frame = stream.draw_fps_overlay(frame)
+                # Process hand tracking
+                detected, all_landmarks, _ = tracker.process(frame)
+
+                status_str = "Hands: Searching"
+                if detected and len(all_landmarks) > 0:
+                    status_str = f"Hands: {len(all_landmarks)} Tracked"
+                    # Render 21 skeletal landmarks for all detected hands
+                    frame = tracker.draw_landmarks(frame, all_landmarks)
+
+                # Draw HUD Badge (FPS + Tracking Status)
+                frame = stream.draw_fps_overlay(frame, status_text=status_str)
 
                 # Render frame in window
                 cv2.imshow(window_name, frame)

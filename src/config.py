@@ -15,11 +15,22 @@ CAMERA_CONFIG: Dict[str, Any] = {
 
 # Display HUD Configuration
 DISPLAY_CONFIG: Dict[str, Any] = {
-    "window_name": "AirWrite CV - Camera Pipeline (Sprint 1)",
+    "window_name": "AirWrite CV - Hand Tracking (Sprint 2)",
     "fps_position": (20, 45),
     "fps_font_scale": 0.8,
     "fps_color": (84, 214, 140),  # Mint Green BGR
     "fps_bg_color": (18, 26, 43),   # Dark Panel BGR
     "fps_thickness": 2,
     "exit_keys": (ord("q"), ord("Q"), 27),  # 'q', 'Q', or ESC
+}
+
+# Hand Tracker Configuration
+HAND_TRACKER_CONFIG: Dict[str, Any] = {
+    "max_num_hands": 2,
+    "min_detection_confidence": 0.7,
+    "min_tracking_confidence": 0.7,
+    "landmark_color": (84, 214, 140),     # Mint Green (BGR)
+    "connection_color": (255, 180, 80),   # Soft Cyan/Blue (BGR)
+    "joint_radius": 4,
+    "connection_thickness": 2,
 }

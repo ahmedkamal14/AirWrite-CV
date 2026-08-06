@@ -112,12 +112,14 @@ class CameraStream:
         self,
         frame: np.ndarray,
         fps_val: Optional[float] = None,
+        status_text: Optional[str] = None,
     ) -> np.ndarray:
         """
-        Render a modern, high-visibility FPS badge onto frame array.
+        Render a modern, high-visibility FPS and status badge onto frame array.
 
         :param frame: BGR image array.
         :param fps_val: Optional custom FPS value to render (defaults to calculated FPS).
+        :param status_text: Optional status string (e.g. "Hand: Tracked").
         :return: Modified frame with overlay rendered.
         """
         if frame is None:
@@ -125,6 +127,8 @@ class CameraStream:
 
         display_fps = self.fps if fps_val is None else fps_val
         fps_text = f"FPS: {int(round(display_fps))}"
+        if status_text:
+            fps_text += f" | {status_text}"
 
         pos_x, pos_y = DISPLAY_CONFIG["fps_position"]
         font_scale = DISPLAY_CONFIG["fps_font_scale"]
