@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Computer Vision Handwriting Project Roadmap</title>
+<title>AirWrite CV - Interactive Handwriting & Educational Game Suite Roadmap</title>
 <style>
 :root {
   --bg:#0b1020; --panel:#121a2b; --panel2:#182238; --text:#e8edf7; --muted:#9aa8bf;
@@ -38,7 +38,7 @@ button:hover{border-color:#3b4d70}
 .meta{display:flex;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:13px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:10px 0;margin:14px 0}
 .subsection{margin-top:20px}
 .task-list{display:grid;gap:7px}
-.task{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.025);cursor:pointer}
+.task{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:99px;background:rgba(255,255,255,.025);cursor:pointer;border-radius:9px}
 .task:hover{background:rgba(255,255,255,.05)}
 .task input{margin-top:5px;accent-color:var(--green);width:16px;height:16px;flex:none}
 .task input:checked + span{text-decoration:line-through;color:#71809a}
@@ -51,12 +51,15 @@ button:hover{border-color:#3b4d70}
 <body>
 <div class="container">
   <header class="hero">
-    <div class="eyebrow">PERSONAL DEVELOPMENT ROADMAP</div>
-    <h1>Computer Vision Handwriting System</h1>
-    <p>You are building an interactive virtual-canvas handwriting-learning system for children using a webcam. 
-The child shows an open palm, raises only the index finger to draw in the air, then opens the hand to finish.
-The system processes the stroke, classifies the character, and displays feedback.</p>
-    <p class="small">All sprint, learning, build, test, and final checklist items are interactive. Progress is saved automatically in your browser.</p>
+    <div class="eyebrow">PROJECT DEVELOPMENT ROADMAP</div>
+    <h1>AirWrite CV - Educational Game Suite</h1>
+    <p>Building an interactive desktop computer-vision app for children. The app features a touchless air-navigated menu (moving index tip to hover/select buttons), along with 3 interactive educational game modes:</p>
+    <ul>
+      <li><strong>1. Dotted Guide Template Tracing:</strong> Child traces over dotted letter templates with directional arrows; receives precision accuracy % score & 3-star rating.</li>
+      <li><strong>2. Missing Letter Puzzles:</strong> Displays object image (e.g. Apple 🍎) with missing letter prompt (<code>A P _ L E</code>); child air-writes missing letter for True/False CNN evaluation.</li>
+      <li><strong>3. Air Math Challenge:</strong> Displays math equations (e.g. <code>5 + 3 = ?</code>); child air-writes the numeric result for instant True/False evaluation.</li>
+    </ul>
+    <p class="small">All sprint tasks, learning items, builds, tests, and final checklist items are interactive. Progress saves automatically in your browser.</p>
   </header>
 
   <div class="toolbar">
@@ -72,216 +75,117 @@ The system processes the stroke, classifies the character, and displays feedback
     <table class="tech">
       <thead><tr><th>Component</th><th>Technology</th></tr></thead>
       <tbody>
-        <tr><td>Programming</td><td>Python 3.10+</td></tr><tr><td>Computer Vision</td><td>OpenCV</td></tr><tr><td>Hand Tracking</td><td>MediaPipe Hands</td></tr><tr><td>Machine Learning</td><td>PyTorch + Torchvision</td></tr><tr><td>MVP UI</td><td>OpenCV HighGUI + custom overlay</td></tr><tr><td>Data Processing</td><td>NumPy + Albumentations</td></tr><tr><td>Training</td><td>Google Colab GPU or local CUDA</td></tr><tr><td>Deployment</td><td>ONNX Runtime</td></tr>
+        <tr><td>Programming</td><td>Python 3.10+ (Python 3.13 Supported)</td></tr>
+        <tr><td>Computer Vision</td><td>OpenCV</td></tr>
+        <tr><td>Hand Tracking</td><td>MediaPipe 1.0.0 Tasks API (HandLandmarker)</td></tr>
+        <tr><td>Machine Learning</td><td>PyTorch + Torchvision (CUDA 12.6 GPU Accelerated)</td></tr>
+        <tr><td>GUI & Navigation</td><td>Custom Touchless Air-Navigation HUD Overlay / PyQt / CustomTkinter</td></tr>
+        <tr><td>Data Processing</td><td>NumPy + Albumentations</td></tr>
+        <tr><td>Deployment</td><td>ONNX Runtime Engine</td></tr>
       </tbody>
     </table>
   </section>
 
   <section class="card">
-    <h3>Simple System Architecture</h3>
-    <pre class="arch">Webcam
+    <h3>System Architecture</h3>
+    <pre class="arch">Webcam Stream
   ↓
-MediaPipe Hands (21 landmarks)
+MediaPipe Hand Landmarker (21 Landmarks + Multi-Hand Support)
   ↓
-Gesture State Machine
+Touchless Air-Navigation GUI Menu Router
+  ├── Move Index Tip over Button + Hover / Gesture → Select Mode
+  ↓
+Gesture State Machine (EMA Smoothed + Grace Period)
   ├── Index Finger Up → Virtual Pen → Canvas
-  └── Open Palm → Stop → Crop/Resize
+  ├── Open Palm → Dynamic Air Eraser
+  └── Fist / Timeout → FINISHED (Stroke Trigger)
                          ↓
-                   CNN Classifier
+            Character Preprocessing (28x28 Tensor)
                          ↓
-                Letter + Feedback</pre>
+                  ONNX CNN Engine
+                         ↓
+┌────────────────────────┼────────────────────────┐
+│                        │                        │
+▼                        ▼                        ▼
+Mode 1: Dotted Guide     Mode 2: Missing Letters  Mode 3: Air Math
+Template Tracing         Puzzles (Image + Word)   Challenge (Equation)
+(Accuracy % & Stars)     (True / False + Audio)   (True / False + Audio)</pre>
   </section>
 
-  <h3>11-Sprint Development Roadmap</h3>
+  <h3>12-Sprint Development Roadmap</h3>
   
     <section class="sprint" id="sprint-1">
       <div class="sprint-header">
         <div>
-          <div class="eyebrow">SPRINT 1</div>
+          <div class="eyebrow">SPRINT 1 (COMPLETED)</div>
           <h2>Project Setup &amp; Camera Pipeline</h2>
         </div>
-        <div class="sprint-progress"><span data-sprint-progress="1">0%</span></div>
+        <div class="sprint-progress"><span data-sprint-progress="1">100%</span></div>
       </div>
-      <p class="goal"><strong>Goal:</strong> Establish a modular Python development environment, capture a stable webcam stream, and implement basic OpenCV frame transformations.</p>
-      
-      <div class="meta">
-        <span>⏱ 2 days</span>
-        <span>🔗 None</span>
-      </div>
-      <div class="subsection"><h4>Learn</h4><div class="task-list">
-              <label class="task">
-                <input type="checkbox" data-task="s1-learn-0">
-                <span>Virtual environments (<code>venv</code> / <code>conda</code>) and project structure.</span>
-              </label>
-              <label class="task">
-                <input type="checkbox" data-task="s1-learn-1">
-                <span>OpenCV video capture loop and BGR vs. RGB color spaces.</span>
-              </label></div></div><div class="subsection"><h4>Build</h4><div class="task-list">
-              <label class="task">
-                <input type="checkbox" data-task="s1-build-0">
-                <span>Initialize repository with <code>src/</code>, <code>models/</code>, <code>data/</code>, and <code>tests/</code> directories.</span>
-              </label>
-              <label class="task">
-                <input type="checkbox" data-task="s1-build-1">
-                <span>Create <code>CameraStream</code> class that reads frames, horizontally flips them (mirror effect), and renders an FPS counter.</span>
-              </label></div></div><div class="subsection"><h4>Test</h4><div class="task-list">
-              <label class="task">
-                <input type="checkbox" data-task="s1-test-0">
-                <span>Verify camera feed runs without lag (&gt;30 FPS) under room lighting.</span>
-              </label>
-              <label class="task">
-                <input type="checkbox" data-task="s1-test-1">
-                <span>Test graceful shutdown when pressing the <code>q</code> key.</span>
-              </label></div></div>
-      <div class="subsection">
-        <h4>Resources</h4>
-        <ul class="resources"><li><a href="https://opencv-opencv.mintlify.app/" target="_blank" rel="noopener">OpenCV Getting Started Guide</a></li><li><a href="https://docs.python.org/3/library/venv.html" target="_blank" rel="noopener">Python Virtual Environments Documentation</a></li></ul>
-      </div>
-      <div class="done-box"><strong>Done when:</strong> A clean, mirrored webcam window displays a live FPS counter and terminates cleanly without memory leaks.</div>
+      <p class="goal"><strong>Goal:</strong> Establish modular Python environment, capture webcam stream, mirror feed, calculate smoothed FPS, and render high-visibility HUD badges.</p>
+      <div class="meta"><span>⏱ 2 days</span><span>🔗 Completed</span></div>
+      <div class="subsection"><h4>Build &amp; Test</h4><div class="task-list">
+        <label class="task"><input type="checkbox" data-task="s1-build-0" checked><span>Initialize modular repository structure (<code>src/</code>, <code>models/</code>, <code>tests/</code>).</span></label>
+        <label class="task"><input type="checkbox" data-task="s1-build-1" checked><span>Build <code>CameraStream</code> context manager with mirroring and HUD overlay.</span></label>
+        <label class="task"><input type="checkbox" data-task="s1-test-0" checked><span>Verify webcam pipeline runs smoothly at high FPS.</span></label>
+      </div></div>
+      <div class="done-box"><strong>Done when:</strong> Camera stream renders live mirrored webcam with FPS badge cleanly.</div>
     </section>
-    
+
     <section class="sprint" id="sprint-2">
       <div class="sprint-header">
         <div>
-          <div class="eyebrow">SPRINT 2</div>
+          <div class="eyebrow">SPRINT 2 (COMPLETED)</div>
           <h2>Hand Detection &amp; Landmark Extraction</h2>
         </div>
-        <div class="sprint-progress"><span data-sprint-progress="2">0%</span></div>
+        <div class="sprint-progress"><span data-sprint-progress="2">100%</span></div>
       </div>
-      <p class="goal"><strong>Goal:</strong> Integrate MediaPipe Hands to detect hands and draw 21 skeletal landmarks over live video.</p>
-      
-      <div class="meta">
-        <span>⏱ 3 days</span>
-        <span>🔗 Sprint 1</span>
-      </div>
-      <div class="subsection"><h4>Learn</h4><div class="task-list">
-              <label class="task">
-                <input type="checkbox" data-task="s2-learn-0">
-                <span>MediaPipe Hands architecture, landmark indexing (<code>0</code> to <code>20</code>), and confidence thresholds.</span>
-              </label>
-              <label class="task">
-                <input type="checkbox" data-task="s2-learn-1">
-                <span>Converting normalized coordinates <code>[0.0, 1.0]</code> to absolute pixel values <code>(x, y)</code>.</span>
-              </label></div></div><div class="subsection"><h4>Build</h4><div class="task-list">
-              <label class="task">
-                <input type="checkbox" data-task="s2-build-0">
-                <span>Create <code>HandTracker</code> wrapper module around MediaPipe Hands.</span>
-              </label>
-              <label class="task">
-                <input type="checkbox" data-task="s2-build-1">
-                <span>Implement landmark parsing to return a clean NumPy array of shape <code>(21, 2)</code> containing pixel coordinates.</span>
-              </label></div></div><div class="subsection"><h4>Test</h4><div class="task-list">
-              <label class="task">
-                <input type="checkbox" data-task="s2-test-0">
-                <span>Move hand rapidly across frame to test tracking stability.</span>
-              </label>
-              <label class="task">
-                <input type="checkbox" data-task="s2-test-1">
-                <span>Test under low light and backlighting to identify detection failure points.</span>
-              </label></div></div>
-      <div class="subsection">
-        <h4>Resources</h4>
-        <ul class="resources"><li><a href="https://github.com/google-ai-edge/mediapipe" target="_blank" rel="noopener">MediaPipe Solutions Developer Documentation</a></li><li><a href="https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker" target="_blank" rel="noopener">MediaPipe Hands Landmark Index Diagram</a></li></ul>
-      </div>
-      <div class="done-box"><strong>Done when:</strong> Skeletal overlays reliably track hand movements across the entire frame at ≥25 FPS.</div>
+      <p class="goal"><strong>Goal:</strong> Integrate MediaPipe Tasks API (`HandLandmarker`) to detect hands and extract 21 skeletal landmark pixel coordinates.</p>
+      <div class="meta"><span>⏱ 3 days</span><span>🔗 Sprint 1</span></div>
+      <div class="subsection"><h4>Build &amp; Test</h4><div class="task-list">
+        <label class="task"><input type="checkbox" data-task="s2-build-0" checked><span>Create <code>HandTracker</code> class wrapping MediaPipe Tasks API.</span></label>
+        <label class="task"><input type="checkbox" data-task="s2-build-1" checked><span>Support multi-hand detection returning `List[np.ndarray]` of shape `(21, 2)`.</span></label>
+        <label class="task"><input type="checkbox" data-task="s2-test-0" checked><span>Render skeletal joint connections and highlight index fingertip landmark 8.</span></label>
+      </div></div>
+      <div class="done-box"><strong>Done when:</strong> 21 joint landmarks track hand movements across the screen at high FPS.</div>
     </section>
-    
+
     <section class="sprint" id="sprint-3">
       <div class="sprint-header">
         <div>
-          <div class="eyebrow">SPRINT 3</div>
-          <h2>Gesture Recognition State Machine</h2>
+          <div class="eyebrow">SPRINT 3 (COMPLETED)</div>
+          <h2>Gesture Recognition State Machine &amp; Air Eraser</h2>
         </div>
-        <div class="sprint-progress"><span data-sprint-progress="3">0%</span></div>
+        <div class="sprint-progress"><span data-sprint-progress="3">100%</span></div>
       </div>
-      <p class="goal"><strong>Goal:</strong> Classify hand poses into actionable states: <code>IDLE</code>, <code>DRAWING</code> (index finger extended), and <code>FINISHED</code> (open palm).</p>
-      
-      <div class="meta">
-        <span>⏱ 3 days</span>
-        <span>🔗 Sprint 2</span>
-      </div>
-      <div class="subsection"><h4>Learn</h4><div class="task-list">
-              <label class="task">
-                <input type="checkbox" data-task="s3-learn-0">
-                <span>Euclidean distance calculations and simple heuristic gesture rules.</span>
-              </label>
-              <label class="task">
-                <input type="checkbox" data-task="s3-learn-1">
-                <span>Finite State Machines (FSM) to prevent flickering between states.</span>
-              </label></div></div><div class="subsection"><h4>Build</h4><div class="task-list">
-              <label class="task">
-                <input type="checkbox" data-task="s3-build-0">
-                <span>Implement boolean checks for finger extension: compare fingertip Y-coordinates to lower joint Y-coordinates (or distance from wrist <code>0</code>).</span>
-              </label>
-              <label class="task">
-                <input type="checkbox" data-task="s3-build-1">
-                <span>Build <code>GestureClassifier</code> capable of detecting <strong>Index Pen</strong> (only landmark <code>8</code> extended) and <strong>Open Palm</strong> (landmarks <code>4, 8, 12, 16, 20</code> extended).</span>
-              </label></div></div><div class="subsection"><h4>Test</h4><div class="task-list">
-              <label class="task">
-                <input type="checkbox" data-task="s3-test-0">
-                <span>Log state transitions to the console; ensure curling/extending fingers switches states instantly.</span>
-              </label>
-              <label class="task">
-                <input type="checkbox" data-task="s3-test-1">
-                <span>Test false-positive resistance when rotating the wrist.</span>
-              </label></div></div>
-      <div class="subsection">
-        <h4>Resources</h4>
-        <ul class="resources"><li><a href="https://numpy.org/doc/stable/reference/routines.math.html" target="_blank" rel="noopener">NumPy Mathematical Functions</a></li></ul>
-      </div>
-      <div class="done-box"><strong>Done when:</strong> The system accurately outputs <code>DRAWING</code> only when the index finger is raised, and <code>FINISHED</code> when an open palm is shown.</div>
+      <p class="goal"><strong>Goal:</strong> Classify gestures into `IDLE`, `DRAWING` (Index up), `FINISHED` (Fist), and `ERASING` (Open Palm) with debouncing.</p>
+      <div class="meta"><span>⏱ 3 days</span><span>🔗 Sprint 2</span></div>
+      <div class="subsection"><h4>Build &amp; Test</h4><div class="task-list">
+        <label class="task"><input type="checkbox" data-task="s3-build-0" checked><span>Implement <code>GestureClassifier</code> evaluating Euclidean finger extensions.</span></label>
+        <label class="task"><input type="checkbox" data-task="s3-build-1" checked><span>Build <code>GestureStateMachine</code> with frame debouncing (3-frame hysteresis).</span></label>
+        <label class="task"><input type="checkbox" data-task="s3-build-2" checked><span>Add Open Palm active Air Eraser with visual indicator circle overlay.</span></label>
+      </div></div>
+      <div class="done-box"><strong>Done when:</strong> FSM accurately transitions between states and Open Palm erases ink cleanly.</div>
     </section>
-    
+
     <section class="sprint" id="sprint-4">
       <div class="sprint-header">
         <div>
-          <div class="eyebrow">SPRINT 4</div>
-          <h2>Virtual Pen &amp; Live Canvas Drawing</h2>
+          <div class="eyebrow">SPRINT 4 (COMPLETED)</div>
+          <h2>Virtual Pen &amp; Live Canvas Engine</h2>
         </div>
-        <div class="sprint-progress"><span data-sprint-progress="4">0%</span></div>
+        <div class="sprint-progress"><span data-sprint-progress="4">100%</span></div>
       </div>
-      <p class="goal"><strong>Goal:</strong> Use index fingertip coordinates (<code>landmark 8</code>) to draw continuous, smooth lines on a virtual black canvas overlay.</p>
-      
-      <div class="meta">
-        <span>⏱ 3 days</span>
-        <span>🔗 Sprint 3</span>
-      </div>
-      <div class="subsection"><h4>Learn</h4><div class="task-list">
-              <label class="task">
-                <input type="checkbox" data-task="s4-learn-0">
-                <span>Separate mask layers in OpenCV (<code>cv2.line</code>, <code>cv2.addWeighted</code>).</span>
-              </label>
-              <label class="task">
-                <input type="checkbox" data-task="s4-learn-1">
-                <span>Preventing dotted lines during rapid hand movement by connecting <code>(prev_x, prev_y)</code> to <code>(curr_x, curr_y)</code>.</span>
-              </label></div></div><div class="subsection"><h4>Build</h4><div class="task-list">
-              <label class="task">
-                <input type="checkbox" data-task="s4-build-0">
-                <span>Allocate a blank canvas array matching frame dimensions (<code>np.zeros</code>).</span>
-              </label>
-              <label class="task">
-                <input type="checkbox" data-task="s4-build-1">
-                <span>Implement line-drawing logic when FSM state is <code>DRAWING</code>.</span>
-              </label>
-              <label class="task">
-                <input type="checkbox" data-task="s4-build-2">
-                <span>Blend the canvas mask onto the live webcam feed.</span>
-              </label></div></div><div class="subsection"><h4>Test</h4><div class="task-list">
-              <label class="task">
-                <input type="checkbox" data-task="s4-test-0">
-                <span>Write alphabet letters quickly; verify strokes remain solid and connected.</span>
-              </label>
-              <label class="task">
-                <input type="checkbox" data-task="s4-test-1">
-                <span>Check that switching to <code>FINISHED</code> state stops ink deposition immediately.</span>
-              </label></div></div>
-      <div class="subsection">
-        <h4>Resources</h4>
-        <ul class="resources"><li><a href="https://docs.opencv.org/4.x/dc/da5/tutorial_py_drawing_functions.html" target="_blank" rel="noopener">OpenCV Drawing Functions Reference</a></li></ul>
-      </div>
-      <div class="done-box"><strong>Done when:</strong> You can draw legible letters in the air with visual ink rendering smoothly over your webcam feed.</div>
+      <p class="goal"><strong>Goal:</strong> Build `VirtualCanvas` engine with continuous stroke interpolation, EMA coordinate smoothing, and dropped-frame grace period.</p>
+      <div class="meta"><span>⏱ 3 days</span><span>🔗 Sprint 3</span></div>
+      <div class="subsection"><h4>Build &amp; Test</h4><div class="task-list">
+        <label class="task"><input type="checkbox" data-task="s4-build-0" checked><span>Create <code>VirtualCanvas</code> overlay matrix with antialiased line rendering.</span></label>
+        <label class="task"><input type="checkbox" data-task="s4-build-1" checked><span>Implement EMA coordinate smoothing (`alpha=0.55`) to remove line jitter.</span></label>
+        <label class="task"><input type="checkbox" data-task="s4-build-2" checked><span>Add dropped-frame grace period (4 frames buffer) to prevent broken lines.</span></label>
+      </div></div>
+      <div class="done-box"><strong>Done when:</strong> Air handwriting renders smooth, unbroken white ink over live video.</div>
     </section>
-    
+
     <section class="sprint" id="sprint-5">
       <div class="sprint-header">
         <div>
@@ -290,405 +194,193 @@ Gesture State Machine
         </div>
         <div class="sprint-progress"><span data-sprint-progress="5">0%</span></div>
       </div>
-      <p class="goal"><strong>Goal:</strong> Extract, binarize, pad, and format the drawn canvas stroke into a standardized <code>28x28</code> MNIST-style image array.</p>
-      
-      <div class="meta">
-        <span>⏱ 4 days</span>
-        <span>🔗 Sprint 4</span>
-      </div>
+      <p class="goal"><strong>Goal:</strong> Extract bounding boxes around drawn strokes, pad, scale, center, and normalize into standardized `28x28` MNIST/EMNIST tensors.</p>
+      <div class="meta"><span>⏱ 3 days</span><span>🔗 Sprint 4</span></div>
       <div class="subsection"><h4>Learn</h4><div class="task-list">
-              <label class="task">
-                <input type="checkbox" data-task="s5-learn-0">
-                <span>OpenCV bounding box detection (<code>cv2.boundingRect</code>) and morphological operations.</span>
-              </label>
-              <label class="task">
-                <input type="checkbox" data-task="s5-learn-1">
-                <span>Aspect-ratio preserving scaling and square padding.</span>
-              </label></div></div><div class="subsection"><h4>Build</h4><div class="task-list">
-              <label class="task">
-                <input type="checkbox" data-task="s5-build-0">
-                <span>Create <code>CharacterPreprocessor</code> module triggered when state transitions to <code>FINISHED</code>.</span>
-              </label>
-              <label class="task">
-                <input type="checkbox" data-task="s5-build-1">
-                <span>Extract bounding box of white strokes on the black canvas; add 15% margin padding.</span>
-              </label>
-              <label class="task">
-                <input type="checkbox" data-task="s5-build-2">
-                <span>Resize to <code>20x20</code> while preserving aspect ratio, center inside a <code>28x28</code> black canvas, and normalize pixel intensities to <code>[0.0, 1.0]</code>.</span>
-              </label></div></div><div class="subsection"><h4>Test</h4><div class="task-list">
-              <label class="task">
-                <input type="checkbox" data-task="s5-test-0">
-                <span>Export processed <code>28x28</code> arrays as PNG images; visually compare them against MNIST/EMNIST dataset digits.</span>
-              </label></div></div>
-      <div class="subsection">
-        <h4>Resources</h4>
-        <ul class="resources"><li><a href="https://docs.opencv.org/4.x/d3/dc0/group__imgproc__shape.html" target="_blank" rel="noopener">OpenCV Structural Analysis and Shape Descriptors</a></li></ul>
-      </div>
-      <div class="done-box"><strong>Done when:</strong> Any letter drawn on canvas is automatically cropped, centered, and converted into a <code>(1, 1, 28, 28)</code> tensor ready for ML inference.</div>
+        <label class="task"><input type="checkbox" data-task="s5-learn-0"><span>OpenCV bounding contour extraction (`cv2.findContours`, `cv2.boundingRect`).</span></label>
+        <label class="task"><input type="checkbox" data-task="s5-learn-1"><span>Aspect-ratio preserving scaling, 15% margin padding, and center-of-mass alignment.</span></label>
+      </div></div>
+      <div class="subsection"><h4>Build</h4><div class="task-list">
+        <label class="task"><input type="checkbox" data-task="s5-build-0"><span>Build <code>CharacterPreprocessor</code> module triggered when stroke is finished.</span></label>
+        <label class="task"><input type="checkbox" data-task="s5-build-1"><span>Crop stroke bounding box with padding, resize to `20x20`, and center in a `28x28` black matrix.</span></label>
+      </div></div>
+      <div class="subsection"><h4>Test</h4><div class="task-list">
+        <label class="task"><input type="checkbox" data-task="s5-test-0"><span>Export processed `28x28` arrays as PNG images to verify centering and contrast.</span></label>
+      </div></div>
+      <div class="done-box"><strong>Done when:</strong> Drawn strokes are automatically converted into centered `(1, 1, 28, 28)` tensors ready for ML inference.</div>
     </section>
-    
+
     <section class="sprint" id="sprint-6">
       <div class="sprint-header">
         <div>
           <div class="eyebrow">SPRINT 6</div>
-          <h2>Handwriting Dataset Exploration &amp; Preparation</h2>
+          <h2>EMNIST ML Pipeline &amp; PyTorch CNN Training</h2>
         </div>
         <div class="sprint-progress"><span data-sprint-progress="6">0%</span></div>
       </div>
-      <p class="goal"><strong>Goal:</strong> Download, inspect, and format the <strong>EMNIST Balanced</strong> dataset (47 classes: digits + uppercase/lowercase letters).</p>
-      
-      <div class="meta">
-        <span>⏱ 3 days</span>
-        <span>🔗 None (can run in parallel with CV sprints)</span>
-      </div>
+      <p class="goal"><strong>Goal:</strong> Train a PyTorch CNN model on EMNIST Balanced (47 classes: Digits 0-9 + Uppercase/Lowercase Letters) to >88% validation accuracy.</p>
+      <div class="meta"><span>⏱ 4 days</span><span>🔗 Sprint 5</span></div>
       <div class="subsection"><h4>Learn</h4><div class="task-list">
-              <label class="task">
-                <input type="checkbox" data-task="s6-learn-0">
-                <span>Handling EMNIST orientation quirks (EMNIST images are rotated 90° counterclockwise and mirrored by default).</span>
-              </label>
-              <label class="task">
-                <input type="checkbox" data-task="s6-learn-1">
-                <span>Domain gap analysis: thick webcam digital ink vs. thin graphite pen strokes.</span>
-              </label></div></div><div class="subsection"><h4>Build</h4><div class="task-list">
-              <label class="task">
-                <input type="checkbox" data-task="s6-build-0">
-                <span>Write data loader script using <code>torchvision.datasets.EMNIST(split='balanced')</code>.</span>
-              </label>
-              <label class="task">
-                <input type="checkbox" data-task="s6-build-1">
-                <span>Build preprocessing transformation pipeline: random rotation (±15°), stroke thickening (morphological dilation), and elastic transformations to simulate children's handwriting.</span>
-              </label></div></div><div class="subsection"><h4>Test</h4><div class="task-list">
-              <label class="task">
-                <input type="checkbox" data-task="s6-test-0">
-                <span>Render a grid of 64 augmented EMNIST samples to verify labels match images correctly after rotation fixes.</span>
-              </label></div></div>
-      <div class="subsection">
-        <h4>Resources</h4>
-        <ul class="resources"><li><a href="https://www.kaggle.com/datasets/crawford/emnist" target="_blank" rel="noopener">EMNIST Dataset on Kaggle</a></li><li><a href="https://docs.pytorch.org/vision/main/generated/torchvision.datasets.EMNIST.html" target="_blank" rel="noopener">PyTorch EMNIST Documentation</a></li></ul>
-      </div>
-      <div class="done-box"><strong>Done when:</strong> A PyTorch DataLoader serves correctly oriented, balanced training/validation batches of <code>(28, 28)</code> character tensors.</div>
+        <label class="task"><input type="checkbox" data-task="s6-learn-0"><span>EMNIST orientation transformations (fixing 90° rotation and mirroring).</span></label>
+        <label class="task"><input type="checkbox" data-task="s6-learn-1"><span>PyTorch CNN design (Conv2d, BatchNorm2d, Dropout, MaxPool2d, CrossEntropyLoss).</span></label>
+      </div></div>
+      <div class="subsection"><h4>Build</h4><div class="task-list">
+        <label class="task"><input type="checkbox" data-task="s6-build-0"><span>Write training pipeline script using PyTorch DataLoader and CUDA GPU acceleration.</span></label>
+        <label class="task"><input type="checkbox" data-task="s6-build-1"><span>Train 3-block CNN architecture and export trained model to `emnist_cnn.onnx`.</span></label>
+      </div></div>
+      <div class="subsection"><h4>Test</h4><div class="task-list">
+        <label class="task"><input type="checkbox" data-task="s6-test-0"><span>Evaluate accuracy and confusion matrix on test dataset split.</span></label>
+      </div></div>
+      <div class="done-box"><strong>Done when:</strong> Trained `emnist_cnn.onnx` model executes inference in <5ms with >88% accuracy.</div>
     </section>
-    
+
     <section class="sprint" id="sprint-7">
       <div class="sprint-header">
         <div>
           <div class="eyebrow">SPRINT 7</div>
-          <h2>Baseline CNN Model Training &amp; Evaluation</h2>
+          <h2>Real-Time ONNX Inference Engine Integration</h2>
         </div>
         <div class="sprint-progress"><span data-sprint-progress="7">0%</span></div>
       </div>
-      <p class="goal"><strong>Goal:</strong> Train a lightweight 3-layer Convolutional Neural Network on EMNIST Balanced to achieve &gt;88% validation accuracy.</p>
-      
-      <div class="meta">
-        <span>⏱ 4 days</span>
-        <span>🔗 Sprint 6</span>
-      </div>
-      <div class="subsection"><h4>Learn</h4><div class="task-list">
-              <label class="task">
-                <input type="checkbox" data-task="s7-learn-0">
-                <span>CNN architectures for optical character recognition (Conv2D, BatchNorm, Dropout, MaxPool).</span>
-              </label>
-              <label class="task">
-                <input type="checkbox" data-task="s7-learn-1">
-                <span>CrossEntropyLoss, Adam optimizer, and confusion matrices.</span>
-              </label></div></div><div class="subsection"><h4>Build</h4><div class="task-list">
-              <label class="task">
-                <input type="checkbox" data-task="s7-build-0">
-                <span>Implement <code>SimpleCharCNN</code> model (~150k parameters) in PyTorch.</span>
-              </label>
-              <label class="task">
-                <input type="checkbox" data-task="s7-build-1">
-                <span>Write training and evaluation loop; log top-1 and top-3 accuracy per class.</span>
-              </label>
-              <label class="task">
-                <input type="checkbox" data-task="s7-build-2">
-                <span>Export trained weights to both <code>.pth</code> and <code>.onnx</code> formats for fast CPU inference.</span>
-              </label></div></div><div class="subsection"><h4>Test</h4><div class="task-list">
-              <label class="task">
-                <input type="checkbox" data-task="s7-test-0">
-                <span>Evaluate model on held-out EMNIST test split; inspect confusion matrix for common letter mix-ups (e.g., <code>O</code> vs <code>0</code>, <code>l</code> vs <code>1</code>).</span>
-              </label></div></div>
-      <div class="subsection">
-        <h4>Resources</h4>
-        <ul class="resources"><li><a href="https://pytorch.org/tutorials/beginner/blitz/cifar10_tutorial.html" target="_blank" rel="noopener">PyTorch Training Classifier Tutorial</a></li><li><a href="https://pytorch.org/docs/stable/onnx.html" target="_blank" rel="noopener">ONNX Exporting PyTorch Models</a></li></ul>
-      </div>
-      <div class="done-box"><strong>Done when:</strong> Trained CNN model file (<code>emnist_cnn.onnx</code>) achieves &gt;88% test accuracy and runs inference in &lt;5ms.</div>
+      <p class="goal"><strong>Goal:</strong> Integrate ONNX Runtime engine into the live video stream for instant real-time character prediction.</p>
+      <div class="meta"><span>⏱ 2 days</span><span>🔗 Sprint 6</span></div>
+      <div class="subsection"><h4>Build &amp; Test</h4><div class="task-list">
+        <label class="task"><input type="checkbox" data-task="s7-build-0"><span>Build <code>CharacterPredictor</code> class wrapping ONNX Runtime CPU/GPU session.</span></label>
+        <label class="task"><input type="checkbox" data-task="s7-build-1"><span>Output predicted character label, class probability, and top-3 confidence scores.</span></label>
+      </div></div>
+      <div class="done-box"><strong>Done when:</strong> Finishing an air stroke instantly outputs predicted character and confidence score.</div>
     </section>
-    
+
     <section class="sprint" id="sprint-8">
       <div class="sprint-header">
         <div>
           <div class="eyebrow">SPRINT 8</div>
-          <h2>Domain Adaptation &amp; Custom Dataset Calibration</h2>
+          <h2>Touchless Air-Navigated GUI Menu &amp; Mode Selector</h2>
         </div>
         <div class="sprint-progress"><span data-sprint-progress="8">0%</span></div>
       </div>
-      <p class="goal"><strong>Goal:</strong> Collect a small custom calibration dataset using your virtual webcam pen to bridge the gap between paper handwriting and aerial canvas drawing.</p>
-      
-      <div class="meta">
-        <span>⏱ 3 days</span>
-        <span>🔗 Sprint 5, Sprint 7</span>
-      </div>
+      <p class="goal"><strong>Goal:</strong> Build an attractive desktop starting GUI menu with touchless air-navigation (hover progress ring or pinch gesture to click menu buttons).</p>
+      <div class="meta"><span>⏱ 4 days</span><span>🔗 Sprint 7</span></div>
       <div class="subsection"><h4>Learn</h4><div class="task-list">
-              <label class="task">
-                <input type="checkbox" data-task="s8-learn-0">
-                <span>Fine-tuning / transfer learning techniques on small custom datasets.</span>
-              </label>
-              <label class="task">
-                <input type="checkbox" data-task="s8-learn-1">
-                <span>Synthetic stroke thickness matching.</span>
-              </label></div></div><div class="subsection"><h4>Build</h4><div class="task-list">
-              <label class="task">
-                <input type="checkbox" data-task="s8-build-0">
-                <span>Create a quick <code>DataCollector</code> script: prompts user to draw a target letter, saves the resulting <code>28x28</code> processed tensor with label metadata.</span>
-              </label>
-              <label class="task">
-                <input type="checkbox" data-task="s8-build-1">
-                <span>Collect <strong>5 samples per uppercase letter (130 samples total)</strong> drawn via webcam.</span>
-              </label>
-              <label class="task">
-                <input type="checkbox" data-task="s8-build-2">
-                <span>Fine-tune the dense classifier head of your EMNIST CNN for 5 epochs using this calibration dataset.</span>
-              </label></div></div><div class="subsection"><h4>Test</h4><div class="task-list">
-              <label class="task">
-                <input type="checkbox" data-task="s8-test-0">
-                <span>Measure accuracy on live webcam drawings before vs. after fine-tuning.</span>
-              </label></div></div>
-      <div class="subsection">
-        <h4>Resources</h4>
-        <ul class="resources"><li><a href="https://pytorch.org/tutorials/beginner/transfer_learning_tutorial.html" target="_blank" rel="noopener">PyTorch Transfer Learning Tutorial</a></li></ul>
-      </div>
-      <div class="done-box"><strong>Done when:</strong> Custom-calibrated model recognizes uppercase aerial webcam handwriting with &gt;85% real-world accuracy.</div>
+        <label class="task"><input type="checkbox" data-task="s8-learn-0"><span>Touchless UI button collision detection &amp; dwell-time hover progress animation.</span></label>
+        <label class="task"><input type="checkbox" data-task="s8-learn-1"><span>Screen routing architecture between Main Menu and Game Modes.</span></label>
+      </div></div>
+      <div class="subsection"><h4>Build</h4><div class="task-list">
+        <label class="task"><input type="checkbox" data-task="s8-build-0"><span>Design glassmorphic GUI main menu displaying project title and 3 mode cards.</span></label>
+        <label class="task"><input type="checkbox" data-task="s8-build-1"><span>Implement index fingertip air cursor with circular hover progress dwell selection (1.2s timer).</span></label>
+        <label class="task"><input type="checkbox" data-task="s8-build-2"><span>Build screen navigation manager (`MainMenu` <-> `GameMode`).</span></label>
+      </div></div>
+      <div class="subsection"><h4>Test</h4><div class="task-list">
+        <label class="task"><input type="checkbox" data-task="s8-test-0"><span>Verify children can navigate and select menu options hands-free using air gestures.</span></label>
+      </div></div>
+      <div class="done-box"><strong>Done when:</strong> User can launch app, browse menu cards, and select any game mode without using mouse/keyboard.</div>
     </section>
-    
+
     <section class="sprint" id="sprint-9">
       <div class="sprint-header">
         <div>
           <div class="eyebrow">SPRINT 9</div>
-          <h2>End-to-End Real-Time Pipeline Integration</h2>
+          <h2>Mode 1: Dotted Guide Template Tracing &amp; Accuracy Evaluator</h2>
         </div>
         <div class="sprint-progress"><span data-sprint-progress="9">0%</span></div>
       </div>
-      <p class="goal"><strong>Goal:</strong> Connect the computer vision gesture canvas directly to the ONNX machine learning inference engine.</p>
-      
-      <div class="meta">
-        <span>⏱ 4 days</span>
-        <span>🔗 Sprint 8</span>
-      </div>
+      <p class="goal"><strong>Goal:</strong> Render dotted letter templates with animated stroke order guidance, evaluate tracing precision %, and display 3-star success feedback.</p>
+      <div class="meta"><span>⏱ 3 days</span><span>🔗 Sprint 8</span></div>
       <div class="subsection"><h4>Learn</h4><div class="task-list">
-              <label class="task">
-                <input type="checkbox" data-task="s9-learn-0">
-                <span>Asynchronous execution or efficient sequential frame processing to avoid UI freeze during inference.</span>
-              </label></div></div><div class="subsection"><h4>Build</h4><div class="task-list">
-              <label class="task">
-                <input type="checkbox" data-task="s9-build-0">
-                <span>Integrate <code>CharacterPreprocessor</code> and <code>ONNXClassifier</code> into the main application loop.</span>
-              </label>
-              <label class="task">
-                <input type="checkbox" data-task="s9-build-1">
-                <span>When <code>FINISHED</code> gesture triggers: extract stroke -&gt; preprocess -&gt; run inference -&gt; return top predicted character and confidence score.</span>
-              </label>
-              <label class="task">
-                <input type="checkbox" data-task="s9-build-2">
-                <span>Add a 1.5-second cooldown timer after prediction before canvas auto-clears.</span>
-              </label></div></div><div class="subsection"><h4>Test</h4><div class="task-list">
-              <label class="task">
-                <input type="checkbox" data-task="s9-test-0">
-                <span>Draw letter <code>A</code>, show open palm: verify prediction <code>A</code> returns within 100 milliseconds.</span>
-              </label>
-              <label class="task">
-                <input type="checkbox" data-task="s9-test-1">
-                <span>Test rapid successive letter writing.</span>
-              </label></div></div>
-      <div class="subsection">
-        <h4>Resources</h4>
-        <ul class="resources"><li><a href="https://onnxruntime.ai/docs/api/python/api_summary.html" target="_blank" rel="noopener">ONNX Runtime Python API Reference</a></li></ul>
-      </div>
-      <div class="done-box"><strong>Done when:</strong> The end-to-end MVP loop (Gesture -&gt; Draw -&gt; Palm -&gt; Predict -&gt; Clear) works continuously without crashes.</div>
+        <label class="task"><input type="checkbox" data-task="s9-learn-0"><span>Vector template rendering for A-Z letter outlines.</span></label>
+        <label class="task"><input type="checkbox" data-task="s9-learn-1"><span>Contour overlap metrics (IoU - Intersection over Union) for tracing accuracy calculation.</span></label>
+      </div></div>
+      <div class="subsection"><h4>Build</h4><div class="task-list">
+        <label class="task"><input type="checkbox" data-task="s9-build-0"><span>Create `TemplateTracingMode` rendering dotted letter outlines on canvas.</span></label>
+        <label class="task"><input type="checkbox" data-task="s9-build-1"><span>Calculate tracing accuracy percentage score when child finishes drawing.</span></label>
+        <label class="task"><input type="checkbox" data-task="s9-build-2"><span>Render animated star rewards (⭐⭐⭐) and visual success badges.</span></label>
+      </div></div>
+      <div class="subsection"><h4>Test</h4><div class="task-list">
+        <label class="task"><input type="checkbox" data-task="s9-test-0"><span>Test tracing precision scoring on accurate vs. off-target letter strokes.</span></label>
+      </div></div>
+      <div class="done-box"><strong>Done when:</strong> Child traces over dotted letter outline and receives instant accuracy % score & star reward.</div>
     </section>
-    
+
     <section class="sprint" id="sprint-10">
       <div class="sprint-header">
         <div>
           <div class="eyebrow">SPRINT 10</div>
-          <h2>Child-Friendly UI/UX &amp; Visual Feedback</h2>
+          <h2>Mode 2: Missing Letter Puzzles Game Mode</h2>
         </div>
         <div class="sprint-progress"><span data-sprint-progress="10">0%</span></div>
       </div>
-      <p class="goal"><strong>Goal:</strong> Design a clean, playful visual interface overlay with clear target prompts and engaging success feedback.</p>
-      
-      <div class="meta">
-        <span>⏱ 3 days</span>
-        <span>🔗 Sprint 9</span>
-      </div>
-      <div class="subsection"><h4>Learn</h4><div class="task-list">
-              <label class="task">
-                <input type="checkbox" data-task="s10-learn-0">
-                <span>UI layout design using OpenCV HUD overlays or CustomTkinter windows.</span>
-              </label></div></div><div class="subsection"><h4>Build</h4><div class="task-list">
-              <label class="task">
-                <input type="checkbox" data-task="s10-build-0">
-                <span>Render a dedicated right-side info panel displaying:</span>
-              </label>
-              <label class="task">
-                <input type="checkbox" data-task="s10-build-1">
-                <span><strong>Target Letter to Practice</strong> (e.g., <code>"Write: B"</code>)</span>
-              </label>
-              <label class="task">
-                <input type="checkbox" data-task="s10-build-2">
-                <span><strong>Detected Letter</strong> (large bold font)</span>
-              </label>
-              <label class="task">
-                <input type="checkbox" data-task="s10-build-3">
-                <span><strong>Confidence Bar</strong></span>
-              </label></div></div><div class="subsection"><h4>Test</h4><div class="task-list">
-              <label class="task">
-                <input type="checkbox" data-task="s10-test-0">
-                <span>Usability testing: ensure UI text is legible from 1.5 meters away from the screen.</span>
-              </label></div></div>
-      <div class="subsection">
-        <h4>Resources</h4>
-        <ul class="resources"><li><a href="https://github.com/TomSchimansky/CustomTkinter" target="_blank" rel="noopener">CustomTkinter Documentation</a></li></ul>
-      </div>
-      <div class="done-box"><strong>Done when:</strong> The system presents an intuitive, self-explanatory visual interface suitable for a 6-year-old child.</div>
+      <p class="goal"><strong>Goal:</strong> Display object images with missing letter prompts (e.g. Apple 🍎 -> `A P _ L E`), classify air-written letter, and give True/False feedback.</p>
+      <div class="meta"><span>⏱ 3 days</span><span>🔗 Sprint 9</span></div>
+      <div class="subsection"><h4>Build &amp; Test</h4><div class="task-list">
+        <label class="task"><input type="checkbox" data-task="s10-build-0"><span>Create `MissingLetterMode` displaying illustration image card and word prompt (`C _ T`).</span></label>
+        <label class="task"><input type="checkbox" data-task="s10-build-1"><span>Feed air-written stroke into ONNX CNN predictor; compare predicted letter with answer key.</span></label>
+        <label class="task"><input type="checkbox" data-task="s10-build-2"><span>Display visual True/False feedback badges (Green Checkmark ✅ / Try Again ❌) and sound effects.</span></label>
+      </div></div>
+      <div class="done-box"><strong>Done when:</strong> Child solves missing letter spelling puzzles by air-writing the correct character.</div>
     </section>
-    
+
     <section class="sprint" id="sprint-11">
       <div class="sprint-header">
         <div>
           <div class="eyebrow">SPRINT 11</div>
-          <h2>Testing, Edge-Case Hardening &amp; Final Polish</h2>
+          <h2>Mode 3: Air Math Challenge Game Mode</h2>
         </div>
         <div class="sprint-progress"><span data-sprint-progress="11">0%</span></div>
       </div>
-      <p class="goal"><strong>Goal:</strong> Stress-test the application against environmental noise, optimize frame rates, and package the project for demo presentation.</p>
-      
-      <div class="meta">
-        <span>⏱ 3 days</span>
-        <span>🔗 Sprint 10</span>
-      </div>
-      <div class="subsection"><h4>Learn</h4><div class="task-list">
-              <label class="task">
-                <input type="checkbox" data-task="s11-learn-0">
-                <span>Profiling Python code (<code>cProfile</code>) and optimizing OpenCV array copies.</span>
-              </label></div></div><div class="subsection"><h4>Build</h4><div class="task-list">
-              <label class="task">
-                <input type="checkbox" data-task="s11-build-0">
-                <span>Add exponential moving average (EMA) smoothing to fingertip tracking to eliminate line jitter.</span>
-              </label>
-              <label class="task">
-                <input type="checkbox" data-task="s11-build-1">
-                <span>Implement manual UI buttons (Keyboard <code>SPACE</code> to clear canvas, <code>N</code> for next letter).</span>
-              </label>
-              <label class="task">
-                <input type="checkbox" data-task="s11-build-2">
-                <span>Write clean README documentation with setup instructions and architectural overview.</span>
-              </label></div></div><div class="subsection"><h4>Test</h4><div class="task-list">
-              <label class="task">
-                <input type="checkbox" data-task="s11-test-0">
-                <span>Perform end-to-end testing under 3 different room lighting environments and with multiple different users.</span>
-              </label></div></div>
-      <div class="subsection">
-        <h4>Resources</h4>
-        <ul class="resources"><li><a href="https://docs.python.org/3/howto/logging.html" target="_blank" rel="noopener">Python Logging &amp; Debugging Best Practices</a></li></ul>
-      </div>
-      <div class="done-box"><strong>Done when:</strong> Application runs reliably at &gt;30 FPS, handles edge cases gracefully, and is fully documented.</div>
+      <p class="goal"><strong>Goal:</strong> Display arithmetic math equation prompts (e.g. `5 + 3 = ?`), classify air-written numeric answers, and render score feedback.</p>
+      <div class="meta"><span>⏱ 3 days</span><span>🔗 Sprint 10</span></div>
+      <div class="subsection"><h4>Build &amp; Test</h4><div class="task-list">
+        <label class="task"><input type="checkbox" data-task="s11-build-0"><span>Create `AirMathMode` generating random addition/subtraction equations (`7 - 2 = ?`).</span></label>
+        <label class="task"><input type="checkbox" data-task="s11-build-1"><span>Classify air-drawn digit via ONNX model and validate answer correctness (True/False).</span></label>
+        <label class="task"><input type="checkbox" data-task="s11-build-2"><span>Track streak counters and score multipliers for consecutive correct answers.</span></label>
+      </div></div>
+      <div class="done-box"><strong>Done when:</strong> Child solves math problems by drawing numbers in the air with real-time evaluation.</div>
     </section>
-    
+
+    <section class="sprint" id="sprint-12">
+      <div class="sprint-header">
+        <div>
+          <div class="eyebrow">SPRINT 12</div>
+          <h2>System Integration, Testing &amp; Final Polish</h2>
+        </div>
+        <div class="sprint-progress"><span data-sprint-progress="12">0%</span></div>
+      </div>
+      <p class="goal"><strong>Goal:</strong> Stress-test full application loop, integrate audio feedback, optimize frame rates, and package executable.</p>
+      <div class="meta"><span>⏱ 3 days</span><span>🔗 Sprint 11</span></div>
+      <div class="subsection"><h4>Build &amp; Test</h4><div class="task-list">
+        <label class="task"><input type="checkbox" data-task="s12-build-0"><span>Integrate audio sound effects (chimes, cheering, eraser swoosh).</span></label>
+        <label class="task"><input type="checkbox" data-task="s12-build-1"><span>Conduct stress testing under varied room lighting and background conditions.</span></label>
+        <label class="task"><input type="checkbox" data-task="s12-build-2"><span>Package final desktop application and document clean user manual.</span></label>
+      </div></div>
+      <div class="done-box"><strong>Done when:</strong> Desktop app runs smoothly at >30 FPS across all 3 game modes with touchless air-navigation.</div>
+    </section>
 
   <section class="card">
     <h3>Final Project Checklist</h3>
-    <div class="subsection final-group"><h4>Project Setup</h4>
-          <label class="task">
-            <input type="checkbox" data-task="final-1">
-            <span>Initialize Python virtual environment and Git repository.</span>
-          </label>
-          <label class="task">
-            <input type="checkbox" data-task="final-2">
-            <span>Install dependencies: <code>opencv-python</code>, <code>mediapipe</code>, <code>torch</code>, <code>torchvision</code>, <code>onnxruntime</code>, <code>numpy</code>.</span>
-          </label></div><div class="subsection final-group"><h4>Computer Vision &amp; Hand Tracking</h4>
-          <label class="task">
-            <input type="checkbox" data-task="final-3">
-            <span>Build mirrored webcam stream class with FPS tracking.</span>
-          </label>
-          <label class="task">
-            <input type="checkbox" data-task="final-4">
-            <span>Integrate MediaPipe Hands and extract <code>(21, 2)</code> landmark coordinates.</span>
-          </label>
-          <label class="task">
-            <input type="checkbox" data-task="final-5">
-            <span>Implement exponential moving average (EMA) filter on landmark coordinates to remove jitter.</span>
-          </label></div><div class="subsection final-group"><h4>Gesture Recognition &amp; Canvas</h4>
-          <label class="task">
-            <input type="checkbox" data-task="final-6">
-            <span>Write finger-extension heuristics for index finger and open palm.</span>
-          </label>
-          <label class="task">
-            <input type="checkbox" data-task="final-7">
-            <span>Implement debounced FSM transitions (<code>IDLE</code>, <code>DRAWING</code>, <code>FINISHED</code>).</span>
-          </label>
-          <label class="task">
-            <input type="checkbox" data-task="final-8">
-            <span>Create canvas overlay matrix and line-drawing logic between frames.</span>
-          </label></div><div class="subsection final-group"><h4>Stroke Preprocessing</h4>
-          <label class="task">
-            <input type="checkbox" data-task="final-9">
-            <span>Extract bounding box around drawn strokes using OpenCV contours.</span>
-          </label>
-          <label class="task">
-            <input type="checkbox" data-task="final-10">
-            <span>Apply 15% margin padding and resize stroke to <code>20x20</code> pixels.</span>
-          </label>
-          <label class="task">
-            <input type="checkbox" data-task="final-11">
-            <span>Center stroke into a <code>28x28</code> black array and normalize intensities to <code>[0.0, 1.0]</code>.</span>
-          </label></div><div class="subsection final-group"><h4>Machine Learning &amp; Data</h4>
-          <label class="task">
-            <input type="checkbox" data-task="final-12">
-            <span>Download and verify EMNIST Balanced dataset.</span>
-          </label>
-          <label class="task">
-            <input type="checkbox" data-task="final-13">
-            <span>Build 3-block Convolutional Neural Network in PyTorch.</span>
-          </label>
-          <label class="task">
-            <input type="checkbox" data-task="final-14">
-            <span>Train baseline model to &gt;88% validation accuracy and export to <code>.onnx</code>.</span>
-          </label>
-          <label class="task">
-            <input type="checkbox" data-task="final-15">
-            <span>Collect 130 webcam calibration samples and fine-tune classifier head.</span>
-          </label></div><div class="subsection final-group"><h4>UI &amp; End-to-End Integration</h4>
-          <label class="task">
-            <input type="checkbox" data-task="final-16">
-            <span>Connect gesture trigger (<code>FINISHED</code>) to ONNX classifier inference loop.</span>
-          </label>
-          <label class="task">
-            <input type="checkbox" data-task="final-17">
-            <span>Render HUD right-side panel showing Target Letter, Detected Letter, and Confidence.</span>
-          </label>
-          <label class="task">
-            <input type="checkbox" data-task="final-18">
-            <span>Add visual success feedback (green checkmark / retry prompt) and auto-clear cooldown.</span>
-          </label></div>
-  </section>
-
-  <section class="card">
-    <h3>How to use this file</h3>
-    <p>Open this HTML file in Chrome, Edge, or Firefox. Tick tasks as you complete them. Your progress is stored locally in the browser using localStorage, so closing and reopening the file keeps your checklist.</p>
-    <p class="small">If you move the file to another computer/browser, progress will not automatically follow because browser localStorage is device/browser-specific.</p>
+    <div class="subsection final-group"><h4>Core Vision &amp; Hand Pipeline</h4>
+      <label class="task"><input type="checkbox" data-task="final-1" checked><span>Mirrored webcam stream with FPS overlay.</span></label>
+      <label class="task"><input type="checkbox" data-task="final-2" checked><span>MediaPipe 21 landmark extraction with multi-hand support.</span></label>
+      <label class="task"><input type="checkbox" data-task="final-3" checked><span>Gesture FSM (`IDLE`, `DRAWING`, `FINISHED`, `ERASING`).</span></label>
+      <label class="task"><input type="checkbox" data-task="final-4" checked><span>VirtualCanvas engine with EMA smoothing and dropped-frame grace period.</span></label>
+      <label class="task"><input type="checkbox" data-task="final-5" checked><span>Open Palm active Air Eraser with visual indicator.</span></label>
+    </div>
+    <div class="subsection final-group"><h4>Touchless GUI &amp; Game Modes</h4>
+      <label class="task"><input type="checkbox" data-task="final-6"><span>Touchless air-navigated starting GUI main menu.</span></label>
+      <label class="task"><input type="checkbox" data-task="final-7"><span>Dotted Guide Template Tracing Mode with precision accuracy % & stars.</span></label>
+      <label class="task"><input type="checkbox" data-task="final-8"><span>Missing Letter Puzzles Mode with image prompts & True/False feedback.</span></label>
+      <label class="task"><input type="checkbox" data-task="final-9"><span>Air Math Challenge Mode with equation generator & numeric evaluation.</span></label>
+    </div>
   </section>
 </div>
 
 <script>
-const KEY = "cv-handwriting-roadmap-v1";
+const KEY = "cv-handwriting-roadmap-v2";
 const boxes = [...document.querySelectorAll('input[type="checkbox"][data-task]')];
 
 function loadState() {
   try {
     const state = JSON.parse(localStorage.getItem(KEY) || "{}");
-    boxes.forEach(b => b.checked = !!state[b.dataset.task]);
+    boxes.forEach(b => b.checked = state.hasOwnProperty(b.dataset.task) ? !!state[b.dataset.task] : b.checked);
   } catch(e) {}
   update();
 }
@@ -707,7 +399,7 @@ function update() {
   document.getElementById("overallText").textContent = pct + "%";
   document.getElementById("overallBar").style.width = pct + "%";
 
-  for (let i=1; i<=11; i++) {
+  for (let i=1; i<=12; i++) {
     const sprintBoxes = boxes.filter(b => b.dataset.task.startsWith("s"+i+"-"));
     const sd = sprintBoxes.filter(b => b.checked).length;
     const sp = sprintBoxes.length ? Math.round(sd/sprintBoxes.length*100) : 0;
