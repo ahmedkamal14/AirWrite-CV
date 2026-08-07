@@ -10,7 +10,7 @@ from PyQt6.QtGui import QImage
 
 from src.camera import CameraStream
 from src.hand_tracker import HandTracker
-from src.gesture import GestureState
+from src.gesture import GestureState, GestureStateMachine
 from src.config import CAMERA_CONFIG
 
 
@@ -33,6 +33,7 @@ class CVWorker(QThread):
             height=CAMERA_CONFIG["frame_height"],
         )
         self.tracker = HandTracker()
+        self.gesture_fsm = GestureStateMachine()
 
     def run(self):
         """Main CV loop running at maximum possible hardware FPS."""
@@ -49,6 +50,11 @@ class CVWorker(QThread):
             
             cursor_x, cursor_y = -1.0, -1.0
             gesture_str = "IDLE"
+            
+            # Update Gesture State Machine
+            primary_landmarks = all_landmarks[0] if detected and len(all_landmarks) > 0 else None
+            current_state, _ = self.gesture_fsm.update(primary_landmarks)
+            gesture_str = current_state.value
             
             if detected and len(all_landmarks) > 0:
                 primary_landmarks = all_landmarks[0]

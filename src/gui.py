@@ -14,6 +14,7 @@ if str(project_root) not in sys.path:
     sys.path.insert(0, str(project_root))
 
 from src.cv_worker import CVWorker
+from src.ui.mode_tracing import LetterSelectionScreen, TemplateTracingScreen
 
 
 class AirCursorWidget(QWidget):
@@ -122,7 +123,19 @@ class AirWriteMainWindow(QMainWindow):
         self.stack.setStyleSheet("background: transparent;")
         
         self.init_main_menu()
-        self.init_mode_screen("Dotted Guide Mode", "mode_dotted")
+        
+        # Initialize Mode 1 Screens
+        self.screen_letter_select = LetterSelectionScreen(self)
+        self.screen_tracing = TemplateTracingScreen(self)
+        self.stack.addWidget(self.screen_letter_select)
+        self.stack.addWidget(self.screen_tracing)
+        
+        self.screen_letter_select.back_requested.connect(lambda: self.stack.setCurrentIndex(0))
+        self.screen_letter_select.letter_selected.connect(self.start_tracing)
+        
+        self.screen_tracing.back_requested.connect(lambda: self.stack.setCurrentIndex(1))
+
+        # Placeholder for other modes
         self.init_mode_screen("Missing Letter Puzzles", "mode_missing")
         self.init_mode_screen("Air Match Challenge", "mode_match")
         
@@ -154,6 +167,10 @@ class AirWriteMainWindow(QMainWindow):
 
         # Set Full Screen Mode last so resizeEvent catches all widgets
         self.showFullScreen()
+
+    def start_tracing(self, letter: str):
+        self.screen_tracing.set_letter(letter)
+        self.stack.setCurrentWidget(self.screen_tracing)
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
@@ -239,45 +256,37 @@ class AirWriteMainWindow(QMainWindow):
         if cursor_x < 0 or cursor_y < 0:
             self.air_cursor.hide()
             self.reset_hover()
-            return
-
-        self.air_cursor.show()
-        
-        # Map normalized (0-1) coordinates to window coordinates
-        # Since camera covers the window, it maps directly
-        w, h = self.width(), self.height()
-        cx = int(cursor_x * w)
-        cy = int(cursor_y * h)
-        
-        # Move air cursor (subtract half width/height to center)
-        self.air_cursor.move(cx - 40, cy - 40)
-        
-        # Collision Detection using QApplication.widgetAt (requires Global coordinates)
-        global_pos = self.mapToGlobal(QPoint(cx, cy))
-        widget_under_cursor = QApplication.widgetAt(global_pos)
-        
-        # We only care if we hover over a QPushButton
-        if isinstance(widget_under_cursor, QPushButton):
-            if self.hovered_widget != widget_under_cursor:
-                # Entered a new button
-                self.reset_hover()
-                self.hovered_widget = widget_under_cursor
-                # Force hover style by faking mouse enter? PyQt QSS handles hover via mouse events, 
-                # but we can simulate it or just rely on our progress ring visual.
-                self.hover_start_time = time.time()
-                
-            else:
-                # Dwelling
-                elapsed = time.time() - self.hover_start_time
-                progress = min(elapsed / self.DWELL_TIME_SEC, 1.0)
-                self.air_cursor.update_state(True, progress)
-                
-                if progress >= 1.0:
-                    # Trigger click!
-                    self.hovered_widget.click()
-                    self.reset_hover()
         else:
-            self.reset_hover()
+            self.air_cursor.show()
+            w, h = self.width(), self.height()
+            cx = int(cursor_x * w)
+            cy = int(cursor_y * h)
+            self.air_cursor.move(cx - 40, cy - 40)
+            
+            # Hover logic (only if not drawing)
+            if gesture_str != "DRAWING":
+                global_pos = self.mapToGlobal(QPoint(cx, cy))
+                widget_under_cursor = QApplication.widgetAt(global_pos)
+                if isinstance(widget_under_cursor, QPushButton):
+                    if self.hovered_widget != widget_under_cursor:
+                        self.reset_hover()
+                        self.hovered_widget = widget_under_cursor
+                        self.hover_start_time = time.time()
+                    else:
+                        elapsed = time.time() - self.hover_start_time
+                        progress = min(elapsed / self.DWELL_TIME_SEC, 1.0)
+                        self.air_cursor.update_state(True, progress)
+                        if progress >= 1.0:
+                            self.hovered_widget.click()
+                            self.reset_hover()
+                else:
+                    self.reset_hover()
+            else:
+                self.reset_hover()
+                
+        # Route gesture data to Tracing Mode if active
+        if self.stack.currentWidget() == self.screen_tracing:
+            self.screen_tracing.process_gesture(cursor_x, cursor_y, gesture_str)
 
     def reset_hover(self):
         self.hovered_widget = None

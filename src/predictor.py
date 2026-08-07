@@ -30,7 +30,20 @@ class CharacterPredictor:
         
         # Load ONNX model into inference session
         try:
-            self.session = ort.InferenceSession(model_path, providers=["CPUExecutionProvider"])
+            available_providers = ort.get_available_providers()
+            providers = []
+            if "CUDAExecutionProvider" in available_providers:
+                print("[INFO] ONNX Runtime: CUDA GPU Execution Provider found! Enabling GPU acceleration.")
+                providers.append("CUDAExecutionProvider")
+            else:
+                print("[INFO] ONNX Runtime: CUDA GPU not found. Falling back to CPU Execution Provider.")
+            providers.append("CPUExecutionProvider")
+            
+            # Suppress verbose errors and warnings about missing CUDA DLLs
+            options = ort.SessionOptions()
+            options.log_severity_level = 4  # 4 = Fatal only
+            
+            self.session = ort.InferenceSession(model_path, sess_options=options, providers=providers)
             self.input_name = self.session.get_inputs()[0].name
         except Exception as e:
             print(f"[ERROR] Failed to load ONNX model from {model_path}: {e}")
