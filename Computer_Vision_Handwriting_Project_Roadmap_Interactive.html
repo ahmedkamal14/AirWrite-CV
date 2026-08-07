@@ -189,25 +189,26 @@ Template Tracing         Puzzles (Image + Word)   Challenge (Equation)
     <section class="sprint" id="sprint-5">
       <div class="sprint-header">
         <div>
-          <div class="eyebrow">SPRINT 5</div>
+          <div class="eyebrow">SPRINT 5 (COMPLETED)</div>
           <h2>Stroke Processing &amp; Character Segmentation</h2>
         </div>
-        <div class="sprint-progress"><span data-sprint-progress="5">0%</span></div>
+        <div class="sprint-progress"><span data-sprint-progress="5">100%</span></div>
       </div>
       <p class="goal"><strong>Goal:</strong> Extract bounding boxes around drawn strokes, pad, scale, center, and normalize into standardized `28x28` MNIST/EMNIST tensors.</p>
       <div class="meta"><span>⏱ 3 days</span><span>🔗 Sprint 4</span></div>
-      <div class="subsection"><h4>Learn</h4><div class="task-list">
-        <label class="task"><input type="checkbox" data-task="s5-learn-0"><span>OpenCV bounding contour extraction (`cv2.findContours`, `cv2.boundingRect`).</span></label>
-        <label class="task"><input type="checkbox" data-task="s5-learn-1"><span>Aspect-ratio preserving scaling, 15% margin padding, and center-of-mass alignment.</span></label>
+      <div class="subsection"><h4>Multi-Character Segmentation Strategy</h4>
+        <p class="small">To prevent multiple letters from merging into a single box when air-writing:</p>
+        <ul>
+          <li><strong>1. Temporal Character-by-Character Recognition (Primary for Game Modes):</strong> Process 1 character per stroke sequence (`FINISHED` trigger), append character to active word string, and auto-clear canvas for next character.</li>
+          <li><strong>2. Spatial Left-to-Right Sorting (Multi-Letter Canvas):</strong> Extract separate contour bounding boxes, merge sub-stroke components within close proximity ($gap &lt; 30px$), and sort left-to-right ($bbox_1 \rightarrow bbox_2 \rightarrow \dots$).</li>
+        </ul>
+      </div>
+      <div class="subsection"><h4>Build &amp; Test</h4><div class="task-list">
+        <label class="task"><input type="checkbox" data-task="s5-build-0" checked><span>Build <code>CharacterPreprocessor</code> module with 15% margin padding and aspect-ratio scaling to `20x20`.</span></label>
+        <label class="task"><input type="checkbox" data-task="s5-build-1" checked><span>Center stroke in a `28x28` EMNIST black matrix and normalize float32 tensor to `[0.0, 1.0]` shape `(1, 1, 28, 28)`.</span></label>
+        <label class="task"><input type="checkbox" data-task="s5-test-0" checked><span>Render green stroke bounding box and upscale `28x28` preview thumbnail in HUD overlay.</span></label>
       </div></div>
-      <div class="subsection"><h4>Build</h4><div class="task-list">
-        <label class="task"><input type="checkbox" data-task="s5-build-0"><span>Build <code>CharacterPreprocessor</code> module triggered when stroke is finished.</span></label>
-        <label class="task"><input type="checkbox" data-task="s5-build-1"><span>Crop stroke bounding box with padding, resize to `20x20`, and center in a `28x28` black matrix.</span></label>
-      </div></div>
-      <div class="subsection"><h4>Test</h4><div class="task-list">
-        <label class="task"><input type="checkbox" data-task="s5-test-0"><span>Export processed `28x28` arrays as PNG images to verify centering and contrast.</span></label>
-      </div></div>
-      <div class="done-box"><strong>Done when:</strong> Drawn strokes are automatically converted into centered `(1, 1, 28, 28)` tensors ready for ML inference.</div>
+      <div class="done-box"><strong>Done when:</strong> Drawn strokes are automatically converted into centered `(1, 1, 28, 28)` tensors with HUD thumbnail previews.</div>
     </section>
 
     <section class="sprint" id="sprint-6">

@@ -15,7 +15,7 @@ CAMERA_CONFIG: Dict[str, Any] = {
 
 # Display HUD Configuration
 DISPLAY_CONFIG: Dict[str, Any] = {
-    "window_name": "AirWrite CV - Virtual Pen & Canvas (Sprint 4)",
+    "window_name": "AirWrite CV - Stroke Processing & Segmentation (Sprint 5)",
     "fps_position": (20, 45),
     "fps_font_scale": 0.8,
     "fps_color": (84, 214, 140),  # Mint Green BGR
@@ -54,4 +54,12 @@ CANVAS_CONFIG: Dict[str, Any] = {
     "smoothing_alpha": 0.55,             # EMA Coordinate Smoothing Factor (0.0 < alpha <= 1.0)
     "max_missing_frames": 4,             # Max dropped frame grace period during DRAWING state
     "clear_keys": (ord("c"), ord("C"), 32),  # 'c', 'C', or SPACE
+}
+
+# Character Preprocessor Configuration
+PREPROCESSOR_CONFIG: Dict[str, Any] = {
+    "margin_padding": 0.15,               # 15% bounding box margin
+    "inner_size": (20, 20),               # Aspect-ratio scaled inner dimensions
+    "target_size": (28, 28),              # EMNIST target matrix dimensions
+    "min_stroke_area": 20,                # Minimum stroke pixel area threshold
 }

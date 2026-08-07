@@ -18,19 +18,21 @@ from src.camera import CameraStream
 from src.hand_tracker import HandTracker
 from src.gesture import GestureStateMachine, GestureState
 from src.canvas import VirtualCanvas
+from src.preprocessor import CharacterPreprocessor
 from src.config import (
     CAMERA_CONFIG,
     DISPLAY_CONFIG,
     HAND_TRACKER_CONFIG,
     GESTURE_CONFIG,
     CANVAS_CONFIG,
+    PREPROCESSOR_CONFIG,
 )
 
 
 def parse_args() -> argparse.Namespace:
     """Parse command line arguments."""
     parser = argparse.ArgumentParser(
-        description="AirWrite CV - Sprint 4 Virtual Pen & Live Canvas Demo"
+        description="AirWrite CV - Sprint 5 Stroke Processing & Segmentation Demo"
     )
     parser.add_argument(
         "--camera-id",
@@ -59,7 +61,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> None:
-    """Run virtual pen and live canvas pipeline loop."""
+    """Run stroke processing and character segmentation pipeline loop."""
     args = parse_args()
     window_name = DISPLAY_CONFIG["window_name"]
     exit_keys = DISPLAY_CONFIG["exit_keys"]
@@ -73,11 +75,15 @@ def main() -> None:
         pen_color=CANVAS_CONFIG["pen_color"],
         pen_thickness=CANVAS_CONFIG["pen_thickness"],
     )
+    preprocessor = CharacterPreprocessor()
+
+    last_processed_img: Optional[np.ndarray] = None
+    last_bbox: Optional[Tuple[int, int, int, int]] = None
 
     print("=" * 60)
-    print(" AirWrite CV - Sprint 4: Virtual Pen & Canvas Running")
-    print(" Controls: Raise index finger to DRAW | Open palm/Fist to STOP")
-    print(" Clear Canvas: Press 'c' or 'SPACE'")
+    print(" AirWrite CV - Sprint 5: Stroke Processing & Segmentation Running")
+    print(" Controls: Raise index finger to DRAW | Make a FIST to FINISH & Process")
+    print(" Eraser: Open Palm | Clear Canvas: Press 'c' or 'SPACE'")
     print(" Exit: Press 'q' or 'ESC'")
     print("=" * 60)
 
@@ -114,6 +120,15 @@ def main() -> None:
 
                 if state_changed:
                     print(f"[STATE EVENT] Gesture State Transition -> {current_state.value}")
+                    # Trigger character stroke segmentation when transitioning to FINISHED (Fist)
+                    if current_state == GestureState.FINISHED:
+                        img_28x28, tensor_float, bbox = preprocessor.process(canvas.canvas)
+                        if img_28x28 is not None and tensor_float is not None:
+                            last_processed_img = img_28x28
+                            last_bbox = bbox
+                            print(
+                                f"[PREPROCESSOR] Character Segmented: BoundingBox={bbox}, Tensor={tensor_float.shape}"
+                            )
 
                 # Virtual Pen Drawing & Palm Eraser Logic
                 index_tip = (
@@ -129,6 +144,9 @@ def main() -> None:
                     palm_pts = primary_landmarks[[0, 5, 9, 17]]
                     palm_center = (int(np.mean(palm_pts[:, 0])), int(np.mean(palm_pts[:, 1])))
                     canvas.erase_at(palm_center, radius=CANVAS_CONFIG["eraser_radius"])
+                    # Reset character preview when erasing
+                    last_processed_img = None
+                    last_bbox = None
 
                 # Blend Canvas Overlay onto live frame
                 frame = canvas.blend(frame)
@@ -142,6 +160,9 @@ def main() -> None:
                 if detected and len(all_landmarks) > 0:
                     # Render 21 skeletal landmarks for all detected hands
                     frame = tracker.draw_landmarks(frame, all_landmarks)
+
+                # Render Processed Character Bounding Box & HUD Preview Thumbnail
+                frame = preprocessor.draw_preview_hud(frame, last_processed_img, last_bbox)
 
                 # Draw HUD Badge (FPS + Debounced Gesture State)
                 status_str = f"State: {current_state.value}"
@@ -166,6 +187,8 @@ def main() -> None:
                     break
                 elif key in clear_keys:
                     canvas.clear()
+                    last_processed_img = None
+                    last_bbox = None
                     print("[INFO] Virtual canvas cleared.")
 
     except RuntimeError as err:
