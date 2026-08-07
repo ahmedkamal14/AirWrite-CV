@@ -19,6 +19,7 @@ from src.hand_tracker import HandTracker
 from src.gesture import GestureStateMachine, GestureState
 from src.canvas import VirtualCanvas
 from src.preprocessor import CharacterPreprocessor
+from src.predictor import CharacterPredictor
 from src.config import (
     CAMERA_CONFIG,
     DISPLAY_CONFIG,
@@ -76,9 +77,12 @@ def main() -> None:
         pen_thickness=CANVAS_CONFIG["pen_thickness"],
     )
     preprocessor = CharacterPreprocessor()
+    predictor = CharacterPredictor()
 
     last_processed_img: Optional[np.ndarray] = None
     last_bbox: Optional[Tuple[int, int, int, int]] = None
+    last_prediction: Optional[str] = None
+    last_confidence: float = 0.0
 
     print("=" * 60)
     print(" AirWrite CV - Sprint 5: Stroke Processing & Segmentation Running")
@@ -126,8 +130,11 @@ def main() -> None:
                         if img_28x28 is not None and tensor_float is not None:
                             last_processed_img = img_28x28
                             last_bbox = bbox
+                            top_char, top_conf, _ = predictor.predict(tensor_float)
+                            last_prediction = top_char
+                            last_confidence = top_conf
                             print(
-                                f"[PREPROCESSOR] Character Segmented: BoundingBox={bbox}, Tensor={tensor_float.shape}"
+                                f"[PREPROCESSOR] Character Segmented: BoundingBox={bbox}, Tensor={tensor_float.shape} | Predict: {top_char} ({top_conf:.1%})"
                             )
 
                 # Virtual Pen Drawing & Palm Eraser Logic
@@ -147,6 +154,8 @@ def main() -> None:
                     # Reset character preview when erasing
                     last_processed_img = None
                     last_bbox = None
+                    last_prediction = None
+                    last_confidence = 0.0
 
                 # Blend Canvas Overlay onto live frame
                 frame = canvas.blend(frame)
@@ -172,6 +181,21 @@ def main() -> None:
                     frame, status_text=status_str, status_color=status_color
                 )
 
+                # Render Prediction Result below FPS
+                if last_prediction is not None:
+                    pred_text = f"Pred: {last_prediction} ({last_confidence:.1%})"
+                    # Position below FPS which is at (20, 45) -> (20, 95)
+                    cv2.putText(
+                        frame,
+                        pred_text,
+                        (20, 95),
+                        cv2.FONT_HERSHEY_SIMPLEX,
+                        1.0,
+                        (0, 255, 255),  # Yellow
+                        2,
+                        cv2.LINE_AA,
+                    )
+
                 # Render frame in window
                 cv2.imshow(window_name, frame)
 
@@ -189,6 +213,8 @@ def main() -> None:
                     canvas.clear()
                     last_processed_img = None
                     last_bbox = None
+                    last_prediction = None
+                    last_confidence = 0.0
                     print("[INFO] Virtual canvas cleared.")
 
     except RuntimeError as err:

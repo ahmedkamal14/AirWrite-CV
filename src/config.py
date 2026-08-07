@@ -15,7 +15,7 @@ CAMERA_CONFIG: Dict[str, Any] = {
 
 # Display HUD Configuration
 DISPLAY_CONFIG: Dict[str, Any] = {
-    "window_name": "AirWrite CV - Stroke Processing & Segmentation (Sprint 5)",
+    "window_name": "AirWrite CV - EMNIST Machine Learning Pipeline (Sprint 6)",
     "fps_position": (20, 45),
     "fps_font_scale": 0.8,
     "fps_color": (84, 214, 140),  # Mint Green BGR
@@ -62,4 +62,21 @@ PREPROCESSOR_CONFIG: Dict[str, Any] = {
     "inner_size": (20, 20),               # Aspect-ratio scaled inner dimensions
     "target_size": (28, 28),              # EMNIST target matrix dimensions
     "min_stroke_area": 20,                # Minimum stroke pixel area threshold
+}
+
+# Machine Learning Model Configuration
+EMNIST_CLASSES = [
+    "0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
+    "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M",
+    "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z",
+    "a", "b", "d", "e", "f", "g", "h", "n", "q", "r", "t"
+]
+
+MODEL_CONFIG: Dict[str, Any] = {
+    "num_classes": 47,
+    "input_channels": 1,
+    "input_size": (28, 28),
+    "classes": EMNIST_CLASSES,
+    "onnx_model_path": "models/emnist_cnn.onnx",
+    "pth_model_path": "models/emnist_cnn.pth",
 }

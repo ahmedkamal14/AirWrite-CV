@@ -214,23 +214,17 @@ Template Tracing         Puzzles (Image + Word)   Challenge (Equation)
     <section class="sprint" id="sprint-6">
       <div class="sprint-header">
         <div>
-          <div class="eyebrow">SPRINT 6</div>
+          <div class="eyebrow">SPRINT 6 (COMPLETED)</div>
           <h2>EMNIST ML Pipeline &amp; PyTorch CNN Training</h2>
         </div>
-        <div class="sprint-progress"><span data-sprint-progress="6">0%</span></div>
+        <div class="sprint-progress"><span data-sprint-progress="6">100%</span></div>
       </div>
       <p class="goal"><strong>Goal:</strong> Train a PyTorch CNN model on EMNIST Balanced (47 classes: Digits 0-9 + Uppercase/Lowercase Letters) to >88% validation accuracy.</p>
       <div class="meta"><span>⏱ 4 days</span><span>🔗 Sprint 5</span></div>
-      <div class="subsection"><h4>Learn</h4><div class="task-list">
-        <label class="task"><input type="checkbox" data-task="s6-learn-0"><span>EMNIST orientation transformations (fixing 90° rotation and mirroring).</span></label>
-        <label class="task"><input type="checkbox" data-task="s6-learn-1"><span>PyTorch CNN design (Conv2d, BatchNorm2d, Dropout, MaxPool2d, CrossEntropyLoss).</span></label>
-      </div></div>
-      <div class="subsection"><h4>Build</h4><div class="task-list">
-        <label class="task"><input type="checkbox" data-task="s6-build-0"><span>Write training pipeline script using PyTorch DataLoader and CUDA GPU acceleration.</span></label>
-        <label class="task"><input type="checkbox" data-task="s6-build-1"><span>Train 3-block CNN architecture and export trained model to `emnist_cnn.onnx`.</span></label>
-      </div></div>
-      <div class="subsection"><h4>Test</h4><div class="task-list">
-        <label class="task"><input type="checkbox" data-task="s6-test-0"><span>Evaluate accuracy and confusion matrix on test dataset split.</span></label>
+      <div class="subsection"><h4>Build &amp; Test</h4><div class="task-list">
+        <label class="task"><input type="checkbox" data-task="s6-build-0" checked><span>Write training pipeline notebook using PyTorch DataLoader and CUDA GPU acceleration.</span></label>
+        <label class="task"><input type="checkbox" data-task="s6-build-1" checked><span>Train 3-block CNN architecture and export trained model to `emnist_cnn.onnx`.</span></label>
+        <label class="task"><input type="checkbox" data-task="s6-test-0" checked><span>Evaluate accuracy on test dataset split.</span></label>
       </div></div>
       <div class="done-box"><strong>Done when:</strong> Trained `emnist_cnn.onnx` model executes inference in <5ms with >88% accuracy.</div>
     </section>
@@ -238,16 +232,16 @@ Template Tracing         Puzzles (Image + Word)   Challenge (Equation)
     <section class="sprint" id="sprint-7">
       <div class="sprint-header">
         <div>
-          <div class="eyebrow">SPRINT 7</div>
+          <div class="eyebrow">SPRINT 7 (COMPLETED)</div>
           <h2>Real-Time ONNX Inference Engine Integration</h2>
         </div>
-        <div class="sprint-progress"><span data-sprint-progress="7">0%</span></div>
+        <div class="sprint-progress"><span data-sprint-progress="7">100%</span></div>
       </div>
       <p class="goal"><strong>Goal:</strong> Integrate ONNX Runtime engine into the live video stream for instant real-time character prediction.</p>
       <div class="meta"><span>⏱ 2 days</span><span>🔗 Sprint 6</span></div>
       <div class="subsection"><h4>Build &amp; Test</h4><div class="task-list">
-        <label class="task"><input type="checkbox" data-task="s7-build-0"><span>Build <code>CharacterPredictor</code> class wrapping ONNX Runtime CPU/GPU session.</span></label>
-        <label class="task"><input type="checkbox" data-task="s7-build-1"><span>Output predicted character label, class probability, and top-3 confidence scores.</span></label>
+        <label class="task"><input type="checkbox" data-task="s7-build-0" checked><span>Build <code>CharacterPredictor</code> class wrapping ONNX Runtime CPU/GPU session.</span></label>
+        <label class="task"><input type="checkbox" data-task="s7-build-1" checked><span>Output predicted character label, class probability, and top-3 confidence scores.</span></label>
       </div></div>
       <div class="done-box"><strong>Done when:</strong> Finishing an air stroke instantly outputs predicted character and confidence score.</div>
     </section>
