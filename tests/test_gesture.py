@@ -58,23 +58,23 @@ class TestGestureRecognition(unittest.TestCase):
         raw_state = classifier.classify(drawing_landmarks)
         self.assertEqual(raw_state, GestureState.DRAWING)
 
-    def test_classify_finished_pose(self):
-        """Verify FINISHED state is identified when all fingers are extended (open palm)."""
+    def test_classify_erasing_pose(self):
+        """Verify ERASING state is identified when all fingers are extended (open palm)."""
         classifier = GestureClassifier()
         open_palm = self.create_synthetic_hand(
             index_up=True, middle_up=True, ring_up=True, pinky_up=True, thumb_up=True
         )
         raw_state = classifier.classify(open_palm)
-        self.assertEqual(raw_state, GestureState.FINISHED)
+        self.assertEqual(raw_state, GestureState.ERASING)
 
-    def test_classify_idle_pose(self):
-        """Verify IDLE state is returned for fist / non-target poses."""
+    def test_classify_finished_pose(self):
+        """Verify FINISHED state is identified when hand is in a fist (all fingers closed)."""
         classifier = GestureClassifier()
         fist_landmarks = self.create_synthetic_hand(
-            index_up=False, middle_up=False, ring_up=False, pinky_up=False
+            index_up=False, middle_up=False, ring_up=False, pinky_up=False, thumb_up=False
         )
         raw_state = classifier.classify(fist_landmarks)
-        self.assertEqual(raw_state, GestureState.IDLE)
+        self.assertEqual(raw_state, GestureState.FINISHED)
 
     def test_fsm_debouncing(self):
         """Verify FSM transitions require N consecutive identical frames before changing state."""

@@ -7,6 +7,7 @@ import argparse
 from pathlib import Path
 import sys
 import cv2
+import numpy as np
 
 # Ensure project root directory is in sys.path when script is executed directly
 project_root = Path(__file__).resolve().parent.parent
@@ -16,18 +17,20 @@ if str(project_root) not in sys.path:
 from src.camera import CameraStream
 from src.hand_tracker import HandTracker
 from src.gesture import GestureStateMachine, GestureState
+from src.canvas import VirtualCanvas
 from src.config import (
     CAMERA_CONFIG,
     DISPLAY_CONFIG,
     HAND_TRACKER_CONFIG,
     GESTURE_CONFIG,
+    CANVAS_CONFIG,
 )
 
 
 def parse_args() -> argparse.Namespace:
     """Parse command line arguments."""
     parser = argparse.ArgumentParser(
-        description="AirWrite CV - Sprint 3 Gesture Recognition State Machine Demo"
+        description="AirWrite CV - Sprint 4 Virtual Pen & Live Canvas Demo"
     )
     parser.add_argument(
         "--camera-id",
@@ -56,17 +59,26 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> None:
-    """Run gesture recognition state machine pipeline loop."""
+    """Run virtual pen and live canvas pipeline loop."""
     args = parse_args()
     window_name = DISPLAY_CONFIG["window_name"]
     exit_keys = DISPLAY_CONFIG["exit_keys"]
+    clear_keys = CANVAS_CONFIG["clear_keys"]
 
     fsm = GestureStateMachine(debounce_frames=GESTURE_CONFIG["debounce_frames"])
     state_colors = GESTURE_CONFIG["state_colors"]
+    canvas = VirtualCanvas(
+        width=args.width,
+        height=args.height,
+        pen_color=CANVAS_CONFIG["pen_color"],
+        pen_thickness=CANVAS_CONFIG["pen_thickness"],
+    )
 
     print("=" * 60)
-    print(" AirWrite CV - Sprint 3: Gesture Recognition FSM Running")
-    print(" Controls: Press 'q' or 'ESC' to exit")
+    print(" AirWrite CV - Sprint 4: Virtual Pen & Canvas Running")
+    print(" Controls: Raise index finger to DRAW | Open palm/Fist to STOP")
+    print(" Clear Canvas: Press 'c' or 'SPACE'")
+    print(" Exit: Press 'q' or 'ESC'")
     print("=" * 60)
 
     try:
@@ -93,13 +105,39 @@ def main() -> None:
                 # Process hand tracking
                 detected, all_landmarks, _ = tracker.process(frame)
 
-                primary_landmarks = all_landmarks[0] if (detected and len(all_landmarks) > 0) else None
+                primary_landmarks = (
+                    all_landmarks[0] if (detected and len(all_landmarks) > 0) else None
+                )
 
                 # Update FSM with primary hand landmarks
                 current_state, state_changed = fsm.update(primary_landmarks)
 
                 if state_changed:
                     print(f"[STATE EVENT] Gesture State Transition -> {current_state.value}")
+
+                # Virtual Pen Drawing & Palm Eraser Logic
+                index_tip = (
+                    tuple(primary_landmarks[8]) if primary_landmarks is not None else None
+                )
+                is_drawing = current_state == GestureState.DRAWING
+                canvas.draw_stroke(index_tip, is_drawing=is_drawing)
+
+                # Open Palm Eraser Logic
+                palm_center = None
+                if current_state == GestureState.ERASING and primary_landmarks is not None:
+                    # Palm center from key palm joint landmarks (0: Wrist, 5: Index MCP, 9: Middle MCP, 17: Pinky MCP)
+                    palm_pts = primary_landmarks[[0, 5, 9, 17]]
+                    palm_center = (int(np.mean(palm_pts[:, 0])), int(np.mean(palm_pts[:, 1])))
+                    canvas.erase_at(palm_center, radius=CANVAS_CONFIG["eraser_radius"])
+
+                # Blend Canvas Overlay onto live frame
+                frame = canvas.blend(frame)
+
+                # Render Eraser Indicator Overlay if Open Palm is active
+                if palm_center is not None:
+                    frame = canvas.draw_eraser_overlay(
+                        frame, palm_center, radius=CANVAS_CONFIG["eraser_radius"]
+                    )
 
                 if detected and len(all_landmarks) > 0:
                     # Render 21 skeletal landmarks for all detected hands
@@ -126,6 +164,9 @@ def main() -> None:
                 if key in exit_keys:
                     print("[INFO] Termination key pressed. Exiting...")
                     break
+                elif key in clear_keys:
+                    canvas.clear()
+                    print("[INFO] Virtual canvas cleared.")
 
     except RuntimeError as err:
         print(f"[ERROR] {err}", file=sys.stderr)

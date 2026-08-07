@@ -15,7 +15,7 @@ CAMERA_CONFIG: Dict[str, Any] = {
 
 # Display HUD Configuration
 DISPLAY_CONFIG: Dict[str, Any] = {
-    "window_name": "AirWrite CV - Gesture Recognition (Sprint 3)",
+    "window_name": "AirWrite CV - Virtual Pen & Canvas (Sprint 4)",
     "fps_position": (20, 45),
     "fps_font_scale": 0.8,
     "fps_color": (84, 214, 140),  # Mint Green BGR
@@ -42,5 +42,16 @@ GESTURE_CONFIG: Dict[str, Any] = {
         "IDLE": (150, 160, 175),       # Slate Muted (BGR)
         "DRAWING": (84, 214, 140),     # Bright Mint Green (BGR)
         "FINISHED": (80, 180, 255),    # Vibrant Cyan/Orange (BGR)
+        "ERASING": (255, 180, 80),     # Soft Cyan/Blue (BGR)
     },
+}
+
+# Virtual Canvas Configuration
+CANVAS_CONFIG: Dict[str, Any] = {
+    "pen_color": (255, 255, 255),        # Bright White (BGR)
+    "pen_thickness": 8,
+    "eraser_radius": 50,                 # Palm Eraser Circle Radius (px)
+    "smoothing_alpha": 0.55,             # EMA Coordinate Smoothing Factor (0.0 < alpha <= 1.0)
+    "max_missing_frames": 4,             # Max dropped frame grace period during DRAWING state
+    "clear_keys": (ord("c"), ord("C"), 32),  # 'c', 'C', or SPACE
 }

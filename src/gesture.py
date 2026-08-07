@@ -15,6 +15,7 @@ class GestureState(str, Enum):
     IDLE = "IDLE"
     DRAWING = "DRAWING"
     FINISHED = "FINISHED"
+    ERASING = "ERASING"
 
 
 class GestureClassifier:
@@ -86,8 +87,18 @@ class GestureClassifier:
         ):
             return GestureState.DRAWING
 
-        # FINISHED: Open palm (at least index, middle, ring, pinky extended)
+        # ERASING: Open palm (index, middle, ring, pinky extended)
         if ext["index"] and ext["middle"] and ext["ring"] and ext["pinky"]:
+            return GestureState.ERASING
+
+        # FINISHED: Fist (all 5 fingers folded / closed)
+        if (
+            not ext["index"]
+            and not ext["middle"]
+            and not ext["ring"]
+            and not ext["pinky"]
+            and not ext["thumb"]
+        ):
             return GestureState.FINISHED
 
         # IDLE: Any other hand pose

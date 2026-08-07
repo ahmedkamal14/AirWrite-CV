@@ -6,11 +6,13 @@ Virtual-canvas handwriting recognition and hand-tracking system.
 from .camera import CameraStream
 from .hand_tracker import HandTracker
 from .gesture import GestureState, GestureClassifier, GestureStateMachine
+from .canvas import VirtualCanvas
 from .config import (
     CAMERA_CONFIG,
     DISPLAY_CONFIG,
     HAND_TRACKER_CONFIG,
     GESTURE_CONFIG,
+    CANVAS_CONFIG,
 )
 
 __all__ = [
@@ -19,8 +21,10 @@ __all__ = [
     "GestureState",
     "GestureClassifier",
     "GestureStateMachine",
+    "VirtualCanvas",
     "CAMERA_CONFIG",
     "DISPLAY_CONFIG",
     "HAND_TRACKER_CONFIG",
     "GESTURE_CONFIG",
+    "CANVAS_CONFIG",
 ]
